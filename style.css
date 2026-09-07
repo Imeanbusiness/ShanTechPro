@@ -1,0 +1,134 @@
+/* High Level */
+
+* {
+    display: flex;
+    margin: 0;
+    padding: 0;
+
+}
+
+html {
+    font-family:'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+    height: 100%
+}
+
+body {
+    width: 100%;
+    min-height: 100vh;
+    text-align: center;
+    justify-content: center;
+}
+
+/* Specific Divs */
+
+.header {
+    position: flex;
+}
+
+/* graph layout*/
+
+.graph {
+    top: 700px;
+    display: grid;
+    height: 900px;
+    width: 900px;
+    grid-template:
+    "title title title"
+    "yaxis ylabels graphCanvas"
+    "spacer spacer xlabels"
+    "spacer spacer xaxis";
+    grid-gap: 5px;
+    z-index: -1;
+}
+
+.graphTitle {
+    grid-area: title;
+    height: 50px;
+    width: 855px;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.yAxisTitle {
+    grid-area: yaxis;
+    height: 700px;
+    width: 40px;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.yAxisLabels {
+    grid-area: ylabels;
+    height: 700px;
+    width: 100px;
+    align-items: right;
+    justify-content: center;
+    text-align: right;
+}
+
+.graphCanvas {
+    grid-area: graphCanvas;
+    height: 700px;
+    width: 700px;
+}
+
+.graphSpacer {
+    grid-area: spacer;
+}
+
+.xAxisTitle {
+    grid-area: xaxis;
+    height: 40px;
+    width: 700px;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.xAxisLabels {
+    grid-area: xlabels;
+    height: 30px;
+    width: 700px;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+
+/* Reusable Classes */
+
+.bordered {
+    border: black solid 2px;
+}
+
+.rotated {
+    transform: rotate(270deg);
+}
+
+/* Basics */
+
+div {
+    display: flex;
+    justify-content: center;
+    text-align: center;
+    align-items: center;
+}
+
+h1 {
+    font-size: 75px;
+}
+
+h2 {
+    font-size: 50px;
+}
+
+h3 {
+    font-size: 30px
+}
+
+p {
+    font-size: 20px;
+}
