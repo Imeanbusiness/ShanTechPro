@@ -213,7 +213,7 @@ function makeGraph(xAlignment, yAlignment, id) {
         let itemClass = GRAPHSUBCLASSLIST[i]
         const graphItem = document.createElement("div");
 
-        graphItem.className = itemClass+" bordered";
+        graphItem.className = itemClass;
         graphItem.id = itemClass + id;
 
         //before addition conditionals
@@ -383,16 +383,16 @@ function finishBars(graphSections, dataCounts, dataNames, id) {
 
         document.getElementById(GRAPHCLASSES.yAxisLabels+id).appendChild(newLabel);
 
-        if (i > 0) {
-            const newLine = document.createElement("div");
+       
+        const newLine = document.createElement("div");
 
-            newLine.className = "graphLine variablePosition";
+        newLine.className = "graphLine variablePosition";
 
-            newLine.style.bottom = (i * Constants.CANVASSIDELENGTH / 10) + "px";
+        newLine.style.bottom = (i * Constants.CANVASSIDELENGTH / 10) + "px";
             
 
-            document.getElementById(GRAPHCLASSES.graphCanvas+id).appendChild(newLine);
-        }
+        document.getElementById(GRAPHCLASSES.graphCanvas+id).appendChild(newLine);
+        
 
     }
 

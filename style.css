@@ -106,7 +106,7 @@ body {
 
 .graphLine {
     width: 700px;
-    height: 2px;
+    height: 1px;
     background-color: #cccccc;
     z-index: -9999;
     
