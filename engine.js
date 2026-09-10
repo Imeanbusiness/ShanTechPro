@@ -10,6 +10,60 @@ const Constants = {
     BARSECTIONCONSTANT: 2 //Add 2 spacers on the side
 }
 
+const GRAPHCLASSES = {
+    graphParent : "graph",
+
+    graphTitle : "graphTitle",
+
+    yAxisTitle: "yAxisTitle",
+
+    yAxisLabels : "yAxisLabels",
+
+    graphCanvas : "graphCanvas",
+
+    graphSpacer : "graphSpacer",
+
+    xAxisTitle : "xAxisTitle",
+
+    xAxisLabels : "xAxisLabels",
+}
+
+const GRAPHSUBCLASSLIST = [
+
+    "graphTitle",
+    "yAxisTitle",
+    "yAxisLabels",
+    "graphCanvas",
+    "graphSpacer",
+    "xAxisTitle",
+    "xAxisLabels"
+
+] //in ORDER!
+
+const COLORCYCLE = [
+
+  "blue",
+  "crimson",
+  "purple",
+  "gold",
+  "teal",
+  "hotpink",
+  "forestgreen",
+  "darkorange",
+  "indigo",
+  "coral",
+  "royalblue",
+  "fuchsia",
+  "lime",
+  "maroon",
+  "navy",
+  "magenta",
+  "tomato",
+  "turquoise",
+  "rebeccapurple",
+  "violet"
+
+]; // IN ORDER TOO!!!
 
 
 // Window Management
@@ -33,6 +87,9 @@ resizeWindow();
 // demoData
 
 let demoData = {
+
+    parentItem : "Employee",
+
     "Name": ["Adrian",
             "Boris",
             "Cherry",
@@ -141,7 +198,82 @@ let demoData = {
 
 // Engine
 
-function renderGraph(type, data1, data2="null") {
+let graphRenderedTimes = 0;
+
+function makeGraph(xAlignment, yAlignment, id) {
+    const graphParent = document.createElement("div");
+
+    graphParent.className = "graph bordered";
+    graphParent.id= GRAPHCLASSES.graphParent + id;
+
+    document.body.appendChild(graphParent);
+
+    for (let i =0; i < GRAPHSUBCLASSLIST.length; i++) {
+
+        let itemClass = GRAPHSUBCLASSLIST[i]
+        const graphItem = document.createElement("div");
+
+        graphItem.className = itemClass+" bordered";
+        graphItem.id = itemClass + id;
+
+        //before addition conditionals
+
+        if (itemClass == "graphCanvas") {
+
+            graphItem.style.justifyContent = xAlignment;
+
+            graphItem.style.alignItems = yAlignment;
+            
+        }
+
+        document.getElementById(GRAPHCLASSES.graphParent + id).appendChild(graphItem);
+
+        //after addition conditionals
+
+        if (itemClass.includes("AxisTitle")) {
+
+            const label = document.createElement("h3");
+
+            label.id = itemClass+ "Text" + id;
+
+            document.getElementById(itemClass + id).appendChild(label);
+
+            if (itemClass.includes("xAxis")) {
+                
+                document.getElementById(itemClass+ "Text" + id).innerHTML = "X Axis Title";
+
+            } else {
+
+                document.getElementById(itemClass+ "Text" + id).className = "rotated"
+
+                document.getElementById(itemClass+ "Text" + id).innerHTML = "Y Axis Title";
+
+            }
+
+
+        }
+
+        if (itemClass == "graphTitle") {
+
+            const title = document.createElement("h2");
+
+            title.id = itemClass+ "Text" + id;
+
+            document.getElementById(itemClass + id).appendChild(title);
+
+            document.getElementById(itemClass+ "Text" + id).innerHTML = "Graph Title";
+
+        }
+
+    }
+
+}
+
+
+
+
+
+function renderGraph(type, data1, data2="null") { //logic + rendering
 
     switch (type) {
         case "bar":
@@ -151,9 +283,18 @@ function renderGraph(type, data1, data2="null") {
 
 }
 
+
+
+
+
+
 function barGraph(data1, data2) {
 
+    const myId = "No"+graphRenderedTimes;
+
     if (data2 == "null") {
+
+        const graphName = demoData.parentItem + " Count in Each " + data1;
 
         let data1Names = [];
         let data1Counts = [];
@@ -184,8 +325,24 @@ function barGraph(data1, data2) {
 
         console.log(calculateBarWidth(data1Names.length));
 
+        const graphSections = calculateBarWidth(data1Names.length);
+
+        makeGraph("center", "end", myId);
+
+        document.getElementById(GRAPHCLASSES.graphTitle+ "Text" +myId).innerHTML = graphName;  
+
+        document.getElementById(GRAPHCLASSES.yAxisTitle+ "Text" +myId).innerHTML = demoData.parentItem;
+
+        document.getElementById(GRAPHCLASSES.xAxisTitle+ "Text" +myId).innerHTML = data1;
+
+        finishBars(graphSections, data1Counts, data1Names, myId);
     }
 }
+
+
+renderGraph("bar","Department")
+
+//bar graph functions
 
 function calculateBarWidth(count) {
     let trueCount = count+( (count+1)*0.5 /* add space between bars */ ) +Constants.BARSECTIONCONSTANT * 0.5;
@@ -194,15 +351,49 @@ function calculateBarWidth(count) {
     graphSections = [section/2];
 
     for (let i = 0; i < count; i++) {
-        graphSections.push(section/2)
-        graphSections.push(section)
+        graphSections.push(section/2);
+        graphSections.push(section);
     }
 
-    graphSections.push(section/2)
-    graphSections.push(section/2) //Always add spacer at end
+    graphSections.push(section/2);
+    graphSections.push(section/2); //Always add spacer at end
 
     return graphSections;
 
 }
 
-renderGraph("bar","Department")
+function finishBars(graphSections, dataCounts, dataNames, id) {
+
+    //calculate lines
+
+    const lines = 10
+
+    lineInterval = Math.floor(Math.max(...dataCounts) / 8);
+
+    if (lineInterval < 2) lineInterval = 1;
+
+    for (i = 0; i < 10; i++) {
+        const newLabel = document.createElement("p");
+
+        newLabel.className = "variablePosition";
+
+        newLabel.style.bottom = (i * Constants.CANVASSIDELENGTH / 10) + "px";
+
+        newLabel.innerHTML = (i*lineInterval);
+
+        document.getElementById(GRAPHCLASSES.yAxisLabels+id).appendChild(newLabel);
+
+        if (i > 0) {
+            const newLine = document.createElement("div");
+
+            newLine.className = "graphLine variablePosition";
+
+            newLine.style.bottom = (i * Constants.CANVASSIDELENGTH / 10) + "px";
+            
+
+            document.getElementById(GRAPHCLASSES.graphCanvas+id).appendChild(newLine);
+        }
+
+    }
+
+}
