@@ -302,6 +302,7 @@ function makeGraph(xAlignment, yAlignment, id) {
 
 
 
+// for 1 and 2 variable graphs
 
 function renderGraph(type, data1, data2="null") { //logic + rendering
 
@@ -315,52 +316,51 @@ function renderGraph(type, data1, data2="null") { //logic + rendering
 
 
 
-
+//BAR GRAPH FUNCTION
 
 
 function barGraph(data1, data2) {
 
     const myId = "No"+graphRenderedTimes;
 
-    if (data2 == "null") {
+    graphRenderedTimes++;
+    
 
-        const graphName = demoData.parentItem + " Count in Each " + data1;
+    let data1Names = [];
+    let data1Counts = [];
 
-        let data1Names = [];
-        let data1Counts = [];
-
-        if (!(Object.hasOwn(demoData,"Name"))) {
-            console.log("Non existent data!");
-            return;
-        }
-
-        for (let i = 0; i<demoData[data1].length; i++) {
-
-            let item1 = demoData[data1][i];
-
-            if (data1Names.includes(item1)) {
-
-                data1Counts[data1Names.indexOf(item1)]++;
+    if (!(Object.hasOwn(demoData,data1))) {
+        //console.log("Non existent data!");
+        return;
+    }
+    
+    for (let i = 0; i<demoData[data1].length; i++) {
+        
+        let item1 = demoData[data1][i];
+        
+        if (data1Names.includes(item1)) {
             
-            } else {
-
-                data1Names.push(item1);
-                data1Counts.push(1);
-
-            }
+            data1Counts[data1Names.indexOf(item1)]++;
+            
+        } else {
+            
+            data1Names.push(item1);
+            data1Counts.push(1);
+            
         }
+    }
+    
+    //console.log(data1Names);
+    //console.log(data1Counts);
+    
+    
+    dataSort(data1Names, data1Counts);
 
-        console.log(data1Names);
-        console.log(data1Counts);
+    if (data2 == "null") {
+        
+        const graphName = demoData.parentItem + " Count vs " + data1;
 
-        //Sort data
-
-
-        dataSort(data1Names, data1Counts);
-
-        //done sort
-
-        console.log(calculateBarWidth(data1Names.length));
+        //console.log(calculateBarWidth(data1Names.length));
 
         const graphSections = calculateBarWidth(data1Names.length);
 
@@ -374,13 +374,92 @@ function barGraph(data1, data2) {
 
         const graphDataDimensions = makeLines(data1Counts, myId);
 
-        console.log(graphDataDimensions)
+        //console.log(graphDataDimensions)
 
         makeBars(myId, graphDataDimensions[0], graphDataDimensions[1], graphSections, data1Counts, data1Names);
+    } else {
+
+        if (!(Object.hasOwn(demoData,data2))) {
+            //console.log("Non existent data!");
+            return;
+        }
+
+        let data2Names = [];
+        let data2Counts = [];
+
+        
+        for (let i = 0; i<demoData[data2].length; i++) {
+
+            let item2 = demoData[data2][i];
+
+            if (!data2Names.includes(item2)) {
+
+                data2Names.push(item2);
+                
+            }
+        
+
+        }
+
+        const rows = data2Names.length;
+        const columns = data1Names.length;
+
+        for (let i = 0; i < rows; i++) {
+
+            data2Counts[i] = [];
+
+            for (let j = 0; j < columns; j++) {
+
+                data2Counts[i][j] = 0; 
+
+            }
+        }
+
+
+        for (let i = 0; i<data2Names.length; i++) {
+
+            const itemName = data2Names[i];
+
+            for (let j = 0; j<demoData[data1].length; j++) {
+
+                const compItem = demoData[data2][j]
+
+                if (compItem == itemName) {
+                    data2Counts[i][data1Names.indexOf(demoData[data1][j])]++
+                }
+
+            }
+            
+            
+        
+
+        }
+
+        dataSort(data2Names, data2Counts);
+        
+        console.log(data2Names);
+        console.log(data2Counts);
+        
+
+        const graphName = demoData.parentItem + " Count vs " + data1 +" & "+ data2;
+
+        const graphSections = calculateBarWidth(data1Names.length);
+
+        makeGraph("center", "end", myId);
+
+        document.getElementById(GRAPHCLASSES.graphTitle+ "Text" +myId).innerHTML = graphName;  
+
+        document.getElementById(GRAPHCLASSES.yAxisTitle+ "Text" +myId).innerHTML = demoData.parentItem;
+
+        document.getElementById(GRAPHCLASSES.xAxisTitle+ "Text" +myId).innerHTML = data1;
+
+        const graphDataDimensions = makeLines(data1Counts, myId, true);
+
+        makeBars(myId, graphDataDimensions[0], graphDataDimensions[1], graphSections, data1Counts, data1Names, data2Counts, data2Names);
+
+
     }
 }
-
-//bar graph functions
 
 function calculateBarWidth(count) {
     let trueCount = count+( (count+1)*0.5 /* add space between bars */ ) +Constants.BARSECTIONCONSTANT * 0.5;
@@ -400,7 +479,142 @@ function calculateBarWidth(count) {
 
 }
 
-function makeLines(dataCounts, id) {
+function makeBars(id, range, startingValue, graphSections, graphData1, graphData1Names, graphData2="null", graphData2Names="null") {
+
+    const spacerWidth = graphSections[0];
+
+    function makeBarSpacers(width, left, canvasID) {
+
+        const spacer = document.createElement("div")
+
+        spacer.className = "variablePosition"
+
+        spacer.style.width = width+"px";
+        spacer.style.height = Constants.CANVASSIDELENGTH + "px"
+        spacer.style.left = left+"px";
+
+        document.getElementById(GRAPHCLASSES.graphCanvas+canvasID).appendChild(spacer);
+    }   
+
+    function makeBarsData (width, left, canvasID, data, dataRange, dataStartingValue, color, bottom = "null") {
+
+        const bar = document.createElement("div")
+
+        bar.className = "variablePosition"
+
+        bar.style.width = width+"px";
+        bar.style.height = Constants.CANVASSIDELENGTH * ((data - dataStartingValue)/ dataRange) + "px"
+        //console.log((data - dataStartingValue)/ dataRange);
+        bar.style.left = left+"px";
+        bar.style.backgroundColor = color;
+        
+        if (bottom!="null") {
+
+            bar.style.bottom = bottom+"px";
+
+        }
+
+        document.getElementById(GRAPHCLASSES.graphCanvas+canvasID).appendChild(bar);
+
+    }
+
+    //console.log(spacerWidth);
+
+    let leftValue = 0;
+
+    let dataID = 0;
+
+    let colorCycle = 0;
+
+
+    for (let i = 0; i < graphSections.length; i++) {
+
+        const sectionSize = graphSections[i];
+
+        if (sectionSize == spacerWidth) {
+
+            makeBarSpacers(spacerWidth, leftValue, id)
+
+        } else {
+
+            if (graphData2 == "null") {
+
+                makeBarsData(sectionSize, leftValue, id, graphData1[dataID], range, startingValue, COLORCYCLE[colorCycle]);
+
+            } else {
+
+                let bottomValue = 0;
+
+                for (let j = 0; j<graphData2Names.length; j++) {
+
+                    const item2 = graphData2[j][dataID]
+                    
+                    console.log(dataID)
+                    console.log(graphData2[j])
+
+                    makeBarsData(sectionSize, leftValue, id, item2, range, startingValue, COLORCYCLE[j], bottomValue);
+
+                    bottomValue += Constants.CANVASSIDELENGTH * ((item2)/ range);
+
+                }
+
+            }
+
+
+            const labelDiv = document.createElement("div");
+
+            labelDiv.className = "variablePosition xLabel";
+
+            labelDiv.style.left = leftValue+"px";
+            labelDiv.style.width = sectionSize+"px";
+            labelDiv.style.height = "100px" 
+            labelDiv.style.alignItems = "center";
+            labelDiv.style.textAlign = "center";
+            labelDiv.id = "xAxisLabel"+id+"Bar"+dataID;
+
+            if ((Math.min(15, 150 / ((graphSections.length - 4)/2.2))) < 9) {
+                //console.log("hey")
+                labelDiv.style.overflowWrap = "break-word";
+                labelDiv.style.wordBreak = "break-all";
+            }
+
+            document.getElementById(GRAPHCLASSES.xAxisLabels+id ).appendChild(labelDiv);
+
+            const label = document.createElement("p");
+
+            label.innerHTML = graphData1Names[dataID];
+            label.style.fontSize = Math.min(15, 150 / ((graphSections.length - 4)/2.2))+"px";
+            
+            document.getElementById("xAxisLabel"+id+"Bar"+dataID).appendChild(label);
+
+            colorCycle = colorCycleCheck(colorCycle);
+            dataID++;
+
+        }
+
+        leftValue+=sectionSize;
+
+    }
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+//REUSABLE FUNCTIONS
+
+function makeLines(dataCounts, id, isData2=false) {
 
     //calculate lines
 
@@ -411,12 +625,12 @@ function makeLines(dataCounts, id) {
     let minValue = Math.min(...dataCounts);
 
     
-    if (minValue >= (0.6 * maxValue)) { //60% bar, too close to top for min.
+    if (minValue >= (0.6 * maxValue) && !isData2) { //60% bar, too close to top for min.
         
         startValue = Math.floor(0.4 * maxValue);
         
     }
-    console.log(startValue);
+    //console.log(startValue);
 
     lineInterval = Math.ceil((maxValue - startValue)/ 8);
 
@@ -448,99 +662,9 @@ function makeLines(dataCounts, id) {
 
 }
 
-function makeBars(id, range, startingValue, graphSections, graphData1, graphData1Names, graphData2="null", graphData2Names="null") {
-
-    const spacerWidth = graphSections[0];
-
-    function makeBarSpacers(width, left, canvasID) {
-
-        const spacer = document.createElement("div")
-
-        spacer.className = "variablePosition"
-
-        spacer.style.width = width+"px";
-        spacer.style.height = Constants.CANVASSIDELENGTH + "px"
-        spacer.style.left = left+"px";
-
-        document.getElementById(GRAPHCLASSES.graphCanvas+canvasID).appendChild(spacer);
-    }   
-
-    function makeBarsData (width, left, canvasID, data, dataRange, dataStartingValue, color) {
-
-        const bar = document.createElement("div")
-
-        bar.className = "variablePosition"
-
-        bar.style.width = width+"px";
-        bar.style.height = Constants.CANVASSIDELENGTH * ((data - dataStartingValue)/ dataRange) + "px"
-        console.log((data - dataStartingValue)/ dataRange);
-        bar.style.left = left+"px";
-        bar.style.backgroundColor = color;
-
-        document.getElementById(GRAPHCLASSES.graphCanvas+canvasID).appendChild(bar);
-
-    }
-
-    console.log(spacerWidth);
-
-    let leftValue = 0;
-
-    let dataID = 0;
-
-    let colorCycle = 0;
-
-    for (let i = 0; i < graphSections.length; i++) {
-
-        const sectionSize = graphSections[i];
-
-        if (sectionSize == spacerWidth) {
-
-            makeBarSpacers(spacerWidth, leftValue, id)
-
-        } else {
-
-            makeBarsData(sectionSize, leftValue, id, graphData1[dataID], range, startingValue, COLORCYCLE[colorCycle]);
-
-            const labelDiv = document.createElement("div");
-
-            labelDiv.className = "variablePosition xLabel";
-
-            labelDiv.style.left = leftValue+"px";
-            labelDiv.style.width = sectionSize+"px";
-            labelDiv.style.height = "100px" 
-            labelDiv.style.alignItems = "center";
-            labelDiv.style.textAlign = "center";
-            labelDiv.id = "xAxisLabel"+id+"Bar"+dataID;
-
-            if ((Math.min(15, 150 / ((graphSections.length - 4)/2.2))) < 9) {
-                console.log("hey")
-                labelDiv.style.overflowWrap = "break-word";
-                labelDiv.style.wordBreak = "break-all";
-            }
-
-            document.getElementById(GRAPHCLASSES.xAxisLabels+id ).appendChild(labelDiv);
-
-            const label = document.createElement("p");
-
-            label.innerHTML = graphData1Names[dataID];
-            label.style.fontSize = Math.min(15, 150 / ((graphSections.length - 4)/2.2))+"px";
-            
-            document.getElementById("xAxisLabel"+id+"Bar"+dataID).appendChild(label);
-
-            colorCycle = colorCycleCheck(colorCycle);
-            dataID++;
-
-        }
-
-        leftValue+=sectionSize;
-
-    }
-
-}
-
 function dataSort(dataNames, dataNumbers) {
 
-    const originalNames = dataNames;
+    const originalNames = [...dataNames];
     let sortedNames = dataNames;
     let isNumber = true;
 
@@ -549,7 +673,7 @@ function dataSort(dataNames, dataNumbers) {
         try {
 
             filler = sortedNames[i] / 1;
-            console.log(filler);
+            //console.log(filler);
 
             if (Number.isNaN(filler)) {
                 isNumber = false;
@@ -566,8 +690,20 @@ function dataSort(dataNames, dataNumbers) {
         sortedNames.sort((a, b) => a.localeCompare(b));
     }
 
-    console.log(isNumber);
-    console.log(sortedNames);
+    const originalNumbers = [...dataNumbers];
+    let sortedNumbers = dataNumbers;
+
+    for (let i = 0; i < originalNames.length; i++) { 
+
+        newIndex = sortedNames.indexOf(originalNames[i]);
+
+        sortedNumbers[newIndex] = originalNumbers[i];
+
+    }
+
+
+    //console.log(isNumber);
+    //console.log(sortedNames);
 
     return;
 
@@ -584,3 +720,4 @@ function colorCycleCheck(count) {
 //init code
 
 renderGraph("bar","Department")
+renderGraph("bar","Relationship Status", "Department")
