@@ -61,7 +61,12 @@ const COLORCYCLE = [
   "tomato",
   "turquoise",
   "rebeccapurple",
-  "violet"
+  "violet",
+  "grey",
+  "black",
+  "lightpink",
+  "burlywood",
+  "cyan"
 
 ]; // IN ORDER TOO!!!
 
@@ -224,6 +229,8 @@ let demoData = {
     ]
 }
 
+let parentData = demoData;
+
 // Engine
 
 let graphRenderedTimes = 0;
@@ -304,11 +311,14 @@ function makeGraph(xAlignment, yAlignment, id) {
 
 // for 1 and 2 variable graphs
 
-function renderGraph(type, data1, data2="null") { //logic + rendering
+function renderGraph(type, data1, data2="null", data3="null") { //logic + rendering
 
     switch (type) {
         case "bar":
             barGraph(data1, data2);
+            break;
+        case "scatterplot":
+            scatterplotGraph(data1, data2, data3);
             break;
     }
 
@@ -316,7 +326,7 @@ function renderGraph(type, data1, data2="null") { //logic + rendering
 
 
 
-//BAR GRAPH FUNCTION
+//SPECIFIC GRAPH FUNCTION
 
 
 function barGraph(data1, data2) {
@@ -329,26 +339,13 @@ function barGraph(data1, data2) {
     let data1Names = [];
     let data1Counts = [];
 
-    if (!(Object.hasOwn(demoData,data1))) {
+    if (verifyData(parentData, data1) == false) {
         //console.log("Non existent data!");
         return;
     }
     
-    for (let i = 0; i<demoData[data1].length; i++) {
-        
-        let item1 = demoData[data1][i];
-        
-        if (data1Names.includes(item1)) {
-            
-            data1Counts[data1Names.indexOf(item1)]++;
-            
-        } else {
-            
-            data1Names.push(item1);
-            data1Counts.push(1);
-            
-        }
-    }
+    countData(data1, data1Names, data1Counts);
+
     
     //console.log(data1Names);
     //console.log(data1Counts);
@@ -358,7 +355,7 @@ function barGraph(data1, data2) {
 
     if (data2 == "null") {
         
-        const graphName = demoData.parentItem + " Count vs " + data1;
+        const graphName = parentData.parentItem + " Count vs " + data1;
 
         //console.log(calculateBarWidth(data1Names.length));
 
@@ -368,18 +365,18 @@ function barGraph(data1, data2) {
 
         document.getElementById(GRAPHCLASSES.graphTitle+ "Text" +myId).innerHTML = graphName;  
 
-        document.getElementById(GRAPHCLASSES.yAxisTitle+ "Text" +myId).innerHTML = demoData.parentItem;
+        document.getElementById(GRAPHCLASSES.yAxisTitle+ "Text" +myId).innerHTML = parentData.parentItem;
 
         document.getElementById(GRAPHCLASSES.xAxisTitle+ "Text" +myId).innerHTML = data1;
 
-        const graphDataDimensions = makeLines(data1Counts, myId);
+        const graphDataDimensions = makeLinesY(data1Counts, myId);
 
         //console.log(graphDataDimensions)
 
         makeBars(myId, graphDataDimensions[0], graphDataDimensions[1], graphSections, data1Counts, data1Names);
     } else {
 
-        if (!(Object.hasOwn(demoData,data2))) {
+        if (verifyData(parentData, data2) == false) {
             //console.log("Non existent data!");
             return;
         }
@@ -388,9 +385,9 @@ function barGraph(data1, data2) {
         let data2Counts = [];
 
         
-        for (let i = 0; i<demoData[data2].length; i++) {
+        for (let i = 0; i<parentData[data2].length; i++) {
 
-            let item2 = demoData[data2][i];
+            let item2 = parentData[data2][i];
 
             if (!data2Names.includes(item2)) {
 
@@ -420,12 +417,12 @@ function barGraph(data1, data2) {
 
             const itemName = data2Names[i];
 
-            for (let j = 0; j<demoData[data1].length; j++) {
+            for (let j = 0; j<parentData[data1].length; j++) {
 
-                const compItem = demoData[data2][j]
+                const compItem = parentData[data2][j]
 
                 if (compItem == itemName) {
-                    data2Counts[i][data1Names.indexOf(demoData[data1][j])]++
+                    data2Counts[i][data1Names.indexOf(parentData[data1][j])]++
                 }
 
             }
@@ -437,11 +434,9 @@ function barGraph(data1, data2) {
 
         dataSort(data2Names, data2Counts);
         
-        console.log(data2Names);
-        console.log(data2Counts);
         
 
-        const graphName = demoData.parentItem + " Count vs " + data1 +" & "+ data2;
+        const graphName = parentData.parentItem + " Count vs " + data1 +" & "+ data2;
 
         const graphSections = calculateBarWidth(data1Names.length);
 
@@ -449,16 +444,162 @@ function barGraph(data1, data2) {
 
         document.getElementById(GRAPHCLASSES.graphTitle+ "Text" +myId).innerHTML = graphName;  
 
-        document.getElementById(GRAPHCLASSES.yAxisTitle+ "Text" +myId).innerHTML = demoData.parentItem;
+        document.getElementById(GRAPHCLASSES.yAxisTitle+ "Text" +myId).innerHTML = parentData.parentItem;
 
         document.getElementById(GRAPHCLASSES.xAxisTitle+ "Text" +myId).innerHTML = data1;
 
-        const graphDataDimensions = makeLines(data1Counts, myId, true);
+        makeLegends(data2Names, myId);
+
+        const graphDataDimensions = makeLinesY(data1Counts, myId, true);
 
         makeBars(myId, graphDataDimensions[0], graphDataDimensions[1], graphSections, data1Counts, data1Names, data2Counts, data2Names);
 
 
     }
+}
+
+function scatterplotGraph(data1, data2, data3) {
+
+    const myId = "No"+graphRenderedTimes;
+    
+    graphRenderedTimes++;
+
+    let data1Names = [];
+    let data2Names = [];
+    let data3Names = [];
+
+    if (data2=="null") return; 
+
+    if (!(verifyData(parentData, data1) && verifyData(parentData, data2))) return;
+
+    makeGraph("start", "end", myId);
+
+    data1Names = [...parentData[data1]];
+
+    data2Names = [...parentData[data2]];
+
+    if (!(verifyInt(data1Names) && verifyInt(data2Names))) {
+        return;
+    }
+
+    if (data3!="null") {
+
+        if (!(verifyInt(data3Names))) {
+            return;
+        } else {
+            data3Dummy = [];
+            countData(data3, data3Names, data3Dummy);
+            dataSort(data3Names, data3Dummy);
+        }
+
+    }
+    
+    const ScatterCycle = assignColors(data3Names);
+
+    const graphName = parentData.parentItem+"'s "+data1+ " vs "+data2
+
+    console.log(data1Names)
+    console.log(data2Names)
+
+    const maxY = makeLinesY(data1Names, myId, false, true);
+
+    const maxX = makeLinesX(data2Names, myId, false, true)
+
+    //draw points next and finish up
+
+    
+    let colorCycle = 0;
+
+    for (let i = 0; i< data1Names.length; i++) {
+
+        const point = document.createElement("div");
+        
+        point.className = "graphPoint variablePosition";
+
+        point.style.left = Constants.CANVASSIDELENGTH * ((data2Names[i] - maxX[1]) / maxX[0]) + "px";
+
+        point.style.bottom = Constants.CANVASSIDELENGTH * ((data1Names[i] - maxY[1]) / maxY[0]) + "px";
+
+
+        if (data3 != "null") {
+            console.log(ScatterCycle);
+            point.style.backgroundColor = ScatterCycle[data3Names.indexOf(parentData[data3][i])];
+
+            colorCycle = colorCycleCheck(colorCycle);
+        }
+
+        document.getElementById(GRAPHCLASSES.graphCanvas+myId).appendChild(point);
+
+    }
+
+    document.getElementById(GRAPHCLASSES.graphTitle+ "Text" +myId).innerHTML = graphName;  
+
+    document.getElementById(GRAPHCLASSES.yAxisTitle+ "Text" +myId).innerHTML = data1;
+
+    document.getElementById(GRAPHCLASSES.xAxisTitle+ "Text" +myId).innerHTML = data2;
+
+    if (data3 != "null") {
+        makeLegends(data3Names, myId);
+    }
+
+    
+
+    
+}
+
+
+
+
+
+// BAR GRAPH SUBFUNCTIONS
+
+
+function assignColors(dataNames) {
+
+    dataNamesColors = [];
+
+    let colorCycle = 0;
+
+    for (let i = 0; i < dataNames.length; i++) {
+
+        dataNamesColors.push(COLORCYCLE[colorCycle]);
+
+        colorCycle = colorCycleCheck(colorCycle);
+
+    }
+    
+    return dataNamesColors;
+}
+
+
+function makeLegends(dataNames, id) {
+
+    const legend = document.createElement("p");
+
+    const extraSpaces = 4;
+
+    let legendText = ""
+
+    let colorCycle = 0;
+
+    for (let i = 0; i < dataNames.length; i++) {
+        legendText += "<span style=\'color: "+COLORCYCLE[colorCycle]+"\'>&#9632;&nbsp;<span><span style=\'color: black\'>"+dataNames[i]+"&nbsp;&nbsp;&nbsp;&nbsp;"
+        colorCycle = colorCycleCheck(colorCycle);
+    }
+    
+    legendText.slice(0, legendText.length - extraSpaces - 1);
+
+    legend.innerHTML = legendText;
+    legend.style.color = "white";
+    
+    legend.style.fontSize = Math.min(15, 150 / ((dataNames.length - 4)))+"px";
+
+    document.getElementById(GRAPHCLASSES.xAxisTitle+id).style.display= "grid";
+    document.getElementById(GRAPHCLASSES.xAxisTitle+id).style.gridTemplateColumns = "700px";
+
+    document.getElementById(GRAPHCLASSES.xAxisTitle+id).style.height = "70px";
+    document.getElementById(GRAPHCLASSES.graphParent+id).style.height = "900px";
+    document.getElementById(GRAPHCLASSES.xAxisTitle+id).appendChild(legend);
 }
 
 function calculateBarWidth(count) {
@@ -518,7 +659,6 @@ function makeBars(id, range, startingValue, graphSections, graphData1, graphData
 
     }
 
-    //console.log(spacerWidth);
 
     let leftValue = 0;
 
@@ -545,16 +685,18 @@ function makeBars(id, range, startingValue, graphSections, graphData1, graphData
 
                 let bottomValue = 0;
 
+                colorCycle = 0;
+
                 for (let j = 0; j<graphData2Names.length; j++) {
 
                     const item2 = graphData2[j][dataID]
-                    
-                    console.log(dataID)
-                    console.log(graphData2[j])
 
-                    makeBarsData(sectionSize, leftValue, id, item2, range, startingValue, COLORCYCLE[j], bottomValue);
+
+                    makeBarsData(sectionSize, leftValue, id, item2, range, startingValue, COLORCYCLE[colorCycle], bottomValue);
 
                     bottomValue += Constants.CANVASSIDELENGTH * ((item2)/ range);
+
+                    colorCycle = colorCycleCheck(colorCycle);
 
                 }
 
@@ -603,18 +745,58 @@ function makeBars(id, range, startingValue, graphSections, graphData1, graphData
 
 
 
-
-
-
-
-
-
-
-
-
 //REUSABLE FUNCTIONS
 
-function makeLines(dataCounts, id, isData2=false) {
+function verifyInt(dataArray) {
+
+    for (let i = 0; i < dataArray.length; i++) {
+        try {
+
+            filler = dataArray[i] / 1;
+            //console.log(filler);
+
+            if (Number.isNaN(filler)) {
+                return false;
+            }
+
+        } catch (e) {
+            return false;
+        }
+    }
+
+    return true;
+
+}
+
+function verifyData(dataParent, dataHeader) {
+    if (Object.hasOwn(dataParent, dataHeader)) {
+            return true;
+    }
+    return false;
+}
+
+
+function countData(dataHeader, dataNames, dataCounts) {
+    for (let i = 0; i<parentData[dataHeader].length; i++) {
+        
+        let item1 = parentData[dataHeader][i];
+        
+        if (dataNames.includes(item1)) {
+            
+            dataCounts[dataNames.indexOf(item1)]++;
+            
+        } else {
+            
+            dataNames.push(item1);
+            dataCounts.push(1);
+            
+        }
+    }
+}
+
+
+
+function makeLinesY(dataCounts, id, isData2=false, isScatter=false) {
 
     //calculate lines
 
@@ -632,17 +814,23 @@ function makeLines(dataCounts, id, isData2=false) {
     }
     //console.log(startValue);
 
-    lineInterval = Math.ceil((maxValue - startValue)/ 8);
+    lineInterval = Math.ceil((maxValue - startValue)/ 9);
+
+    if (isScatter) lineInterval = ((maxValue - startValue)/ 10);
 
     if (lineInterval < 1) lineInterval = 1;
 
+    trueLineInterval = lineInterval;
+
+    lineInterval = parseFloat(lineInterval.toPrecision(2));
 
 
-    for (i = 0; i < 10; i++) {
+
+    for (i = 0; i < 11; i++) {
         const newLabel = document.createElement("p");
 
         newLabel.className = "variablePosition";
-        newLabel.style.bottom = (i * Constants.CANVASSIDELENGTH / 10) + "px";
+        newLabel.style.bottom = (i * Constants.CANVASSIDELENGTH / 11) + "px";
         newLabel.innerHTML = (startValue + i*lineInterval);
 
         document.getElementById(GRAPHCLASSES.yAxisLabels+id).appendChild(newLabel);
@@ -650,15 +838,74 @@ function makeLines(dataCounts, id, isData2=false) {
        
         const newLine = document.createElement("div");
 
-        newLine.className = "graphLine variablePosition";
-        newLine.style.bottom = (i * Constants.CANVASSIDELENGTH / 10) + "px";
+        newLine.className = "graphLineY variablePosition";
+        newLine.style.bottom = (i * Constants.CANVASSIDELENGTH / 11) + "px";
             
         document.getElementById(GRAPHCLASSES.graphCanvas+id).appendChild(newLine);
         
 
     }
 
-    return [(lineInterval) * 10, startValue];
+
+    
+    
+
+    return [(lineInterval) * 11, startValue];
+
+}
+
+function makeLinesX(dataCounts, id, isData2=false, isScatter=false) {
+
+    //calculate lines
+
+    const lines = 10;
+
+    let startValue  = 0;
+    let maxValue = Math.max(...dataCounts);
+    let minValue = Math.min(...dataCounts);
+
+    
+
+    
+    if (minValue >= (0.6 * maxValue) && !isData2) { //60% bar, too close to top for min.
+        
+        startValue = Math.floor(0.4 * maxValue);
+        
+    }
+    //console.log(startValue);
+
+    lineInterval = Math.ceil((maxValue - startValue)/ 9);
+
+    if (isScatter) lineInterval = ((maxValue - startValue)/ 10);
+
+    if (lineInterval < 1) lineInterval = 1;
+
+    lineInterval = parseFloat(lineInterval.toPrecision(2));
+
+
+
+    for (i = 0; i < 11; i++) {
+        const newLabel = document.createElement("p");
+
+        newLabel.className = "variablePosition";
+        newLabel.style.left = (i * Constants.CANVASSIDELENGTH / 11) + "px";
+        newLabel.innerHTML = (startValue + i*lineInterval);
+
+        document.getElementById(GRAPHCLASSES.xAxisLabels+id).appendChild(newLabel);
+
+       
+        const newLine = document.createElement("div");
+
+        newLine.className = "graphLineX variablePosition";
+        newLine.style.left = (i * Constants.CANVASSIDELENGTH / 11) + "px";
+            
+        document.getElementById(GRAPHCLASSES.graphCanvas+id).appendChild(newLine);
+        
+
+    }
+
+
+    return [(lineInterval) * 11, startValue];
 
 }
 
@@ -719,5 +966,4 @@ function colorCycleCheck(count) {
 
 //init code
 
-renderGraph("bar","Department")
-renderGraph("bar","Relationship Status", "Department")
+renderGraph("scatterplot", "Income", "Approval of Congress", "Department")

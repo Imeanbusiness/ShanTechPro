@@ -88,6 +88,7 @@ body {
     align-items: center;
     justify-content: center;
     text-align: center;
+    place-items: center;
 }
 
 .xAxisLabels {
@@ -104,12 +105,28 @@ body {
     transform: translate(0%, 0%);
 }
 
-.graphLine {
+.graphLineY {
     width: 700px;
     height: 1px;
     background-color: #cccccc;
     z-index: -9999;
     
+}
+
+.graphLineX {
+    width: 1px;
+    height: 700px;
+    background-color: #cccccc;
+    z-index: -9999;
+    
+}
+
+.graphPoint {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: black;
+    transform: translate(-50%, 50%);
 }
 
 /* Reusable Classes */
