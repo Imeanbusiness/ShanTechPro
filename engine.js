@@ -160,17 +160,17 @@ let demoData = {
                 "Customer Support",
                 "Accounting",
                 "Management",
-                "Dumbasses",
+                "Engineering",
                 "Accounting",
                 "Management",
                 "Accounting",
                 "Management",
-                "Dumbasses",
+                "Engineering",
                 "Accounting",
                 "Management",
-                "Dumbasses",
+                "Engineering",
                 "Accounting",
-                "Dumbasses",
+                "Engineering",
                 "Accounting",
                 "Customer Support"],
     "Approval of Congress": [4,
@@ -237,6 +237,7 @@ let graphRenderedTimes = 0;
 
 function makeGraph(xAlignment, yAlignment, id) {
     const graphParent = document.createElement("div");
+
 
     graphParent.className = "graph bordered";
     graphParent.id= GRAPHCLASSES.graphParent + id;
@@ -320,6 +321,15 @@ function renderGraph(type, data1, data2="null", data3="null") { //logic + render
         case "scatterplot":
             scatterplotGraph(data1, data2, data3);
             break;
+        case "pie":
+            pieGraph(data1, data2);
+            break;
+        case "ogive":
+            ogiveGraph(data1, data2);
+            break;
+        default:
+            console.log("Invalid graph type!");
+            break;
     }
 
 }
@@ -340,15 +350,10 @@ function barGraph(data1, data2) {
     let data1Counts = [];
 
     if (verifyData(parentData, data1) == false) {
-        //console.log("Non existent data!");
         return;
     }
     
     countData(data1, data1Names, data1Counts);
-
-    
-    //console.log(data1Names);
-    //console.log(data1Counts);
     
     
     dataSort(data1Names, data1Counts);
@@ -496,14 +501,11 @@ function scatterplotGraph(data1, data2, data3) {
     
     const ScatterCycle = assignColors(data3Names);
 
-    const graphName = parentData.parentItem+"'s "+data1+ " vs "+data2
+    const graphName = parentData.parentItem+"'s "+data1+ " vs "+data2;
 
-    console.log(data1Names)
-    console.log(data2Names)
+    const maxY = makeLinesY(data1Names, myId, false, "scatter");
 
-    const maxY = makeLinesY(data1Names, myId, false, true);
-
-    const maxX = makeLinesX(data2Names, myId, false, true)
+    const maxX = makeLinesX(data2Names, myId, false, "scatter");
 
     //draw points next and finish up
 
@@ -521,8 +523,7 @@ function scatterplotGraph(data1, data2, data3) {
         point.style.bottom = Constants.CANVASSIDELENGTH * ((data1Names[i] - maxY[1]) / maxY[0]) + "px";
 
 
-        if (data3 != "null") {
-            console.log(ScatterCycle);
+        if (data3 != "null") { 
             point.style.backgroundColor = ScatterCycle[data3Names.indexOf(parentData[data3][i])];
 
             colorCycle = colorCycleCheck(colorCycle);
@@ -547,6 +548,249 @@ function scatterplotGraph(data1, data2, data3) {
     
 }
 
+function pieGraph(data1, data2) {
+    if (data2 != "null") return;
+
+    const myId = "No"+graphRenderedTimes;
+
+    graphRenderedTimes++;
+    
+
+    let data1Names = [];
+    let data1Counts = [];
+
+    if (verifyData(parentData, data1) == false) {
+        return;
+    }
+
+    const graphName = parentData.parentItem + " Count vs " + data1;
+    
+    countData(data1, data1Names, data1Counts);
+
+    dataSort(data1Names, data1Counts);
+
+    const data1Total = sumData(data1Counts);
+
+
+    
+    
+    makeGraph("center", "center", myId);
+    
+    const pieChart = document.createElement("div");
+    
+    pieChart.className = "pieChart";
+
+    let dataAssignedColors = [];
+    
+    let currentDeg = 0; 
+
+    let colorCycle = 0;
+
+    let conicGradient = "conic-gradient(";
+
+    for (let i = 0; i < data1Counts.length; i++) {
+
+        oldDeg = currentDeg
+
+        currentDeg += (data1Counts[i] / data1Total) * 360;
+
+        conicGradient += COLORCYCLE[colorCycle]+" "+oldDeg+"deg "+currentDeg+"deg";
+    
+        colorCycle = colorCycleCheck(colorCycle);
+
+        if (i == data1Counts.length-1) { //last Item
+            conicGradient += ")"
+        } else {
+            conicGradient += ", "
+        }
+    
+    }
+
+    pieChart.style.background = conicGradient;
+
+    document.getElementById(GRAPHCLASSES.graphCanvas+myId).appendChild(pieChart);
+
+    document.getElementById(GRAPHCLASSES.graphCanvas+myId).className = "graphCanvas";
+
+    
+
+    document.getElementById(GRAPHCLASSES.graphTitle+ "Text" +myId).innerHTML = graphName;
+
+    document.getElementById(GRAPHCLASSES.xAxisTitle+ "Text" +myId).innerHTML = data1;
+
+    document.getElementById(GRAPHCLASSES.yAxisTitle+ "Text" +myId).innerHTML = parentData.parentItem;
+
+    makeLegends(data1Names, myId);
+
+}
+
+function ogiveGraph(data1, data2) {
+
+    //in this case, data2 will represent how many classes we have. So, this function will have a unique Y-Axis Line Rendering function
+
+    const myId = "No" + graphRenderedTimes;
+
+    
+    graphRenderedTimes++;
+    
+    if (data2=="null" || !Number.isInteger(data2) || data2 < 1 || !verifyData(parentData, data1)) return;
+
+    console.log("hi");
+    
+    data1Counts = [];
+    data1Names = [];
+    
+    countData(data1, data1Names, data1Counts);
+    
+    if (verifyInt(data1Names) == false) return;
+    
+    const graphName = parentData.parentItem + " Count vs " + data1;
+
+    const dataSum = sumData(data1Counts);
+
+    dataSort(data1Names, data1Counts);
+
+    console.log(data1Names, data1Counts)
+
+    const maxValue = Math.max(...data1Names);
+
+    const minValue = Math.min(...data1Names);
+
+    const classWidth = (maxValue - minValue) / data2;
+
+    let classNames = [];
+
+    for (let i = 0; i < data2+1; i++) { //+1 because we want it to end at the max value.
+
+        classNames.push(minValue + (i * classWidth));
+
+    }
+
+    const interval = Math.round(classNames[1] - classNames[0], 0);
+
+    makeGraph("end", "end", myId);
+
+    document.getElementById(GRAPHCLASSES.graphTitle+ "Text" +myId).innerHTML = graphName;
+
+    document.getElementById(GRAPHCLASSES.xAxisTitle+ "Text" +myId).innerHTML = data1;
+
+    document.getElementById(GRAPHCLASSES.yAxisTitle+ "Text" +myId).innerHTML = parentData.parentItem;
+
+    const yMaxPoint = ogiveLines(classNames, dataSum, myId);
+
+    const xTotalPoints = data2+2;
+
+    let currentCount = 0;
+
+    let lastX = 0;
+
+    let lastY = 0;
+
+    for (let i = 0; i < xTotalPoints; i++) {
+        
+        if (i == 2) currentCount++; //the system always misses the min value.
+
+        for (let j = 0; j < data1Names.length; j++) {
+            try {
+
+
+                if (data1Names[j] > classNames[i-2] && data1Names[j] <= classNames[i-1]) {
+                    currentCount+=data1Counts[j];
+                    console.log(data1Names[j]);
+                }
+
+            } catch {
+
+            }
+
+        }
+
+        const point = document.createElement("div");
+
+        point.className = "variablePosition graphPoint";
+
+        const currentX = i/xTotalPoints * Constants.CANVASSIDELENGTH;
+
+        const currentY = (Constants.CANVASSIDELENGTH) * (currentCount / yMaxPoint);
+
+        point.style.left = currentX+"px";
+
+        point.style.bottom = currentY+"px";
+
+        document.getElementById(GRAPHCLASSES.graphCanvas+myId).appendChild(point);
+
+        if (i != 0) {
+
+            const line = document.createElement("div");
+
+            line.className = "variablePosition graphableLine";
+
+            line.style.left = ((lastX+currentX) / 2) +"px"
+
+            line.style.bottom = ((lastY+currentY) / 2) +"px"
+
+            let dx = (currentX - lastX);
+
+            let dy = (currentY - lastY);
+
+            line.style.width = Math.sqrt(dx*dx + dy*dy) + "px";
+
+            const rotationFactor = -Math.atan((dy) / (dx)) * (180 / Math.PI);
+
+            line.style.transform = "translate(-50%, 50%) rotate("+rotationFactor+"deg)";
+
+            document.getElementById(GRAPHCLASSES.graphCanvas+myId).appendChild(line);
+
+        }
+
+        lastX = currentX;
+
+        lastY = currentY;
+
+        if (i == xTotalPoints - 1) { // last Item!
+            const finalX = (i+1)/xTotalPoints * Constants.CANVASSIDELENGTH;
+
+            const finalY = (Constants.CANVASSIDELENGTH) * (currentCount / yMaxPoint); 
+
+            const newLine = document.createElement("div");
+
+            newLine.className = "variablePosition graphableLine";
+
+            newLine.style.left = ((lastX+finalX) / 2) +"px"
+
+            newLine.style.bottom = ((lastY+finalY) / 2) +"px"
+
+            dx = (finalX - lastX);
+
+            dy = (finalY - lastY);
+
+            newLine.style.width = Math.sqrt(dx*dx + dy*dy) + "px";
+
+            console.log(lastX, lastY)
+
+            console.log(dx, dy);
+
+            const rotationFactor = -Math.atan((dy) / (dx)) * (180 / Math.PI);
+
+            newLine.style.transform = "translate(-50%, 50%) rotate("+rotationFactor+"deg)";
+
+            document.getElementById(GRAPHCLASSES.graphCanvas+myId).appendChild(newLine);
+
+            const finalPoint = document.createElement("div");
+
+            finalPoint.className = "variablePosition graphPoint";
+
+            finalPoint.style.left = finalX+"px";
+
+            finalPoint.style.bottom = finalY+"px";
+
+            document.getElementById(GRAPHCLASSES.graphCanvas+myId).appendChild(finalPoint);
+        }
+
+    }
+
+
+}
 
 
 
@@ -745,7 +989,182 @@ function makeBars(id, range, startingValue, graphSections, graphData1, graphData
 
 
 
+
+
+
+
+
+
+
+
+//#########################################################
+
+
+
+
+
+//OGIVE SUBFUNCTIONS
+
+
+
+
+
+//#########################################################
+
+
+
+
+
+
+
+
+
+
+function ogiveLines(classCount, itemCount,  id) {
+
+
+    //yAxis first.
+
+    const linesY = 11;
+
+    let startValue  = 0;
+    let maxValue = itemCount;
+    let minValue = 0;
+    //console.log(startValue);
+
+    const lineInterval = Math.ceil((maxValue - startValue)/ 9);
+
+
+    trueLineInterval = lineInterval;
+
+
+
+    for (i = 0; i < linesY; i++) {
+        const newLabel = document.createElement("p");
+
+        newLabel.className = "variablePosition";
+        newLabel.style.bottom = (i * Constants.CANVASSIDELENGTH / linesY) + "px";
+        newLabel.innerHTML = (startValue + i*lineInterval);
+
+        document.getElementById(GRAPHCLASSES.yAxisLabels+id).appendChild(newLabel);
+
+       
+        const newLine = document.createElement("div");
+
+        newLine.className = "graphLineY variablePosition";
+        newLine.style.bottom = (i * Constants.CANVASSIDELENGTH / linesY) + "px";
+            
+        document.getElementById(GRAPHCLASSES.graphCanvas+id).appendChild(newLine);
+    }
+
+
+
+    //xAxis next. Use classCount.length to determine the number of lines.
+
+    const linesX = classCount.length+1;
+
+    startValue  = 0;
+    maxValue = Math.max(...classCount);
+    minValue = Math.min(...classCount);
+
+    //console.log(startValue);
+
+
+    const interval = Math.round(classCount[1] - classCount[0], 0);
+    
+    startValue = minValue - interval;
+
+    if (minValue > 0 && startValue <0) startValue = 0;
+
+
+    for (i = 0; i < linesX; i++) {
+        const newLabel = document.createElement("p");
+
+        newLabel.className = "variablePosition";
+        newLabel.style.left = (i * Constants.CANVASSIDELENGTH / linesX) + "px";
+        newLabel.innerHTML = (minValue + (i-1) *interval);
+        newLabel.style.fontSize = Math.min(15, 15 * 13 / (linesX))+"px";
+
+        if (i==0) newLabel.innerHTML = (startValue);
+
+        document.getElementById(GRAPHCLASSES.xAxisLabels+id).appendChild(newLabel);
+
+       
+        const newLine = document.createElement("div");
+
+        newLine.className = "graphLineX variablePosition";
+        newLine.style.left = (i * Constants.CANVASSIDELENGTH / linesX) + "px";
+            
+        document.getElementById(GRAPHCLASSES.graphCanvas+id).appendChild(newLine);
+        
+
+    }
+
+    return (lineInterval * linesY);
+
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+//#########################################################
+
+
+
+
+
 //REUSABLE FUNCTIONS
+
+
+
+
+
+//#########################################################
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function sumData(dataArray) {
+    let ans = 0;
+
+    for (let i = 0; i < dataArray.length; i++) {
+
+        ans+=dataArray[i];
+
+    } 
+
+    return ans;
+
+}
 
 function verifyInt(dataArray) {
 
@@ -796,11 +1215,11 @@ function countData(dataHeader, dataNames, dataCounts) {
 
 
 
-function makeLinesY(dataCounts, id, isData2=false, isScatter=false) {
+function makeLinesY(dataCounts, id, isData2=false, type="normal") {
 
     //calculate lines
 
-    const lines = 10;
+    const lines = 11;
 
     let startValue  = 0;
     let maxValue = Math.max(...dataCounts);
@@ -816,9 +1235,8 @@ function makeLinesY(dataCounts, id, isData2=false, isScatter=false) {
 
     lineInterval = Math.ceil((maxValue - startValue)/ 9);
 
-    if (isScatter) lineInterval = ((maxValue - startValue)/ 10);
+    if (type=="scatter") lineInterval = ((maxValue - startValue)/ 10);
 
-    if (lineInterval < 1) lineInterval = 1;
 
     trueLineInterval = lineInterval;
 
@@ -826,7 +1244,7 @@ function makeLinesY(dataCounts, id, isData2=false, isScatter=false) {
 
 
 
-    for (i = 0; i < 11; i++) {
+    for (i = 0; i < lines; i++) {
         const newLabel = document.createElement("p");
 
         newLabel.className = "variablePosition";
@@ -854,11 +1272,11 @@ function makeLinesY(dataCounts, id, isData2=false, isScatter=false) {
 
 }
 
-function makeLinesX(dataCounts, id, isData2=false, isScatter=false) {
+function makeLinesX(dataCounts, id, isData2=false, type="normal") {
 
     //calculate lines
 
-    const lines = 10;
+    const lines = 11;
 
     let startValue  = 0;
     let maxValue = Math.max(...dataCounts);
@@ -876,15 +1294,14 @@ function makeLinesX(dataCounts, id, isData2=false, isScatter=false) {
 
     lineInterval = Math.ceil((maxValue - startValue)/ 9);
 
-    if (isScatter) lineInterval = ((maxValue - startValue)/ 10);
+    if (type=="scatter") lineInterval = ((maxValue - startValue)/ 10);
 
-    if (lineInterval < 1) lineInterval = 1;
 
     lineInterval = parseFloat(lineInterval.toPrecision(2));
 
 
 
-    for (i = 0; i < 11; i++) {
+    for (i = 0; i < lines; i++) {
         const newLabel = document.createElement("p");
 
         newLabel.className = "variablePosition";
@@ -966,4 +1383,5 @@ function colorCycleCheck(count) {
 
 //init code
 
-renderGraph("scatterplot", "Income", "Approval of Congress", "Department")
+
+renderGraph("ogive", "Income", 7)

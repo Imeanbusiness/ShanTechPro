@@ -121,12 +121,26 @@ body {
     
 }
 
+.graphableLine {
+
+    width: 1px;
+    height: 1px;
+    background-color: black;
+    transform: translate(-50%, 50%);
+}
+
 .graphPoint {
     width: 10px;
     height: 10px;
     border-radius: 50%;
     background-color: black;
     transform: translate(-50%, 50%);
+}
+
+.pieChart {
+    height: 700px;
+    width: 700px;
+    border-radius: 50%;
 }
 
 /* Reusable Classes */
