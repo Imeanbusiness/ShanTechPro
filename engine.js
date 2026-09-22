@@ -327,6 +327,9 @@ function renderGraph(type, data1, data2="null", data3="null") { //logic + render
         case "ogive":
             ogiveGraph(data1, data2);
             break;
+        case "normalDistribution":
+            normalDistributionGraph(data1);
+            break;
         default:
             console.log("Invalid graph type!");
             break;
@@ -634,8 +637,6 @@ function ogiveGraph(data1, data2) {
     graphRenderedTimes++;
     
     if (data2=="null" || !Number.isInteger(data2) || data2 < 1 || !verifyData(parentData, data1)) return;
-
-    console.log("hi");
     
     data1Counts = [];
     data1Names = [];
@@ -649,8 +650,6 @@ function ogiveGraph(data1, data2) {
     const dataSum = sumData(data1Counts);
 
     dataSort(data1Names, data1Counts);
-
-    console.log(data1Names, data1Counts)
 
     const maxValue = Math.max(...data1Names);
 
@@ -789,6 +788,85 @@ function ogiveGraph(data1, data2) {
 
     }
 
+
+}
+
+
+function normalDistributionGraph(data1) {
+
+    const myId = "No" + graphRenderedTimes;
+
+    graphRenderedTimes++;
+    
+    if (!verifyData(parentData, data1)) return;
+
+    data1Counts = [];
+    data1Names = parentData[data1];
+    
+    if (verifyInt(data1Names) == false) return;
+    
+    const graphName = parentData.parentItem + " Count vs " + data1;
+
+    const average = parseFloat(dataAverage(data1Names).toPrecision(4));
+
+    
+    const standardDeviation = parseFloat(calculateStandardDeviation(data1Names).toPrecision(4));
+    
+    console.log("Average: " +average)
+    console.log("SD: "+standardDeviation)
+
+    const xAxisLines = 8;
+
+    makeGraph("end", "end", myId);
+
+    document.getElementById(GRAPHCLASSES.graphTitle+ "Text" +myId).innerHTML = graphName;
+
+    document.getElementById(GRAPHCLASSES.xAxisTitle+ "Text" +myId).innerHTML = data1;
+
+    document.getElementById(GRAPHCLASSES.yAxisTitle+ "Text" +myId).innerHTML = parentData.parentItem;
+
+    const maxY = Math.round(data1Names.length / (xAxisLines / 2)); //0.4, or 40% is normally the max value on the standard graph
+
+    const paramY = [0, maxY];
+
+    const maxX = (average + standardDeviation * 4).toFixed(2);
+
+    const minX = (average - standardDeviation * 4).toFixed(2);
+
+    console.log(minX, maxX);
+
+
+    const graphDimensions = normalDistributionLines(paramY, [minX, maxX], myId, xAxisLines);
+
+    const trueMaxY = graphDimensions[2];
+
+    const trueMinX = graphDimensions[0];
+
+    const trueMaxX = graphDimensions[1];
+
+    const graphPointsCount = Constants.CANVASSIDELENGTH / 2.3
+
+    const graphPointInterval = (trueMaxX - trueMinX) / graphPointsCount
+
+    for (let i = 0; i < graphPointsCount; i++) { //140 graph points
+        
+        const point = document.createElement("div");
+
+        const xValue = trueMinX + i * graphPointInterval;
+
+        point.className = "variablePosition preciseGraphPoint";
+        
+        point.style.left = (i / (graphPointsCount) ) * Constants.CANVASSIDELENGTH+"px";
+
+        point.style.bottom = (Math.E ** -( (1/2) * ((xValue - average) / standardDeviation) ** 2)) / (standardDeviation*Math.sqrt(2*Math.PI)) * (data1Names.length / trueMaxY) * Constants.CANVASSIDELENGTH+"px";
+
+        document.getElementById(GRAPHCLASSES.graphCanvas+myId).appendChild(point);
+        
+        console.log((Math.E ** -( (1/2) * ((xValue - average) / standardDeviation) ** 2)) / (standardDeviation*Math.sqrt(2*Math.PI)) * (data1Names.length / trueMaxY) * Constants.CANVASSIDELENGTH)
+
+    }
+
+    console.log(data1Names.length)
 
 }
 
@@ -997,6 +1075,150 @@ function makeBars(id, range, startingValue, graphSections, graphData1, graphData
 
 
 
+
+//#########################################################
+
+
+
+
+
+//NORMAL DISTRIBUTION SUBFUNCTIONS
+
+
+
+
+
+//#########################################################
+
+
+
+
+
+
+
+
+
+
+function normalDistributionLines(paramY, paramX,  id, xAxisLines) {
+
+
+    //yAxis first.
+
+    const linesY = 11;
+
+    let startValueY  = paramY[0];
+    let maxValue = paramY[1];
+    //console.log(startValue);
+
+    const lineInterval = Math.round(((maxValue - startValueY)/ 6), 1);
+
+
+
+    for (i = 0; i < linesY; i++) {
+        const newLabel = document.createElement("p");
+
+        newLabel.className = "variablePosition";
+        newLabel.style.bottom = (i * Constants.CANVASSIDELENGTH / linesY) + "px";
+        newLabel.innerHTML = (startValueY + i*lineInterval);
+
+        document.getElementById(GRAPHCLASSES.yAxisLabels+id).appendChild(newLabel);
+
+       
+        const newLine = document.createElement("div");
+
+        newLine.className = "graphLineY variablePosition";
+        newLine.style.bottom = (i * Constants.CANVASSIDELENGTH / linesY) + "px";
+        newLine.style.backgroundColor = "#dddddd"
+            
+        document.getElementById(GRAPHCLASSES.graphCanvas+id).appendChild(newLine);
+    }
+
+
+
+    //xAxis next. Use classCount.length to determine the number of lines.
+
+    const linesX = xAxisLines;
+
+    let startValue  = parseFloat(paramX[0]);
+
+    maxValue = parseFloat(paramX[1]);
+
+    //console.log(startValue);
+
+
+    const interval = (((maxValue - startValue) / linesX).toFixed(2));
+
+    console.log(interval);
+
+    //if (minValue > 0 && startValue <0) startValue = 0;
+    
+    let fontSize = 0;
+
+    try {
+
+        fontSize = Math.min(15,  15* 4/Math.sqrt(interval.toString().length));
+    } catch {
+        fontSize = 15; 
+    }
+ 
+
+    for (i = 0; i < linesX; i++) {
+
+
+
+        
+        const newLabel = document.createElement("p");
+
+        newLabel.className = "variablePosition";
+        newLabel.style.left = (i * Constants.CANVASSIDELENGTH / linesX) + "px";
+        newLabel.innerHTML = ((startValue + (i * interval)).toFixed(2));
+
+        newLabel.style.fontSize = fontSize+"px";
+
+        console.log(startValue + (i * interval))
+
+        if (i == linesX / 2) { //middle value
+
+
+
+        }
+
+
+        document.getElementById(GRAPHCLASSES.xAxisLabels+id).appendChild(newLabel);
+
+       
+        const newLine = document.createElement("div");
+
+        newLine.className = "graphLineX variablePosition";
+        newLine.style.left = (i * Constants.CANVASSIDELENGTH / linesX) + "px";
+        if (i!=0) newLine.style.backgroundColor = "black";
+            
+        document.getElementById(GRAPHCLASSES.graphCanvas+id).appendChild(newLine);
+        
+
+    }
+
+    return [startValue, maxValue, (lineInterval * linesY)];
+
+
+} 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 //#########################################################
 
 
@@ -1033,9 +1255,6 @@ function ogiveLines(classCount, itemCount,  id) {
     //console.log(startValue);
 
     const lineInterval = Math.ceil((maxValue - startValue)/ 9);
-
-
-    trueLineInterval = lineInterval;
 
 
 
@@ -1103,7 +1322,8 @@ function ogiveLines(classCount, itemCount,  id) {
     return (lineInterval * linesY);
 
 
-}
+} 
+
 
 
 
@@ -1152,6 +1372,43 @@ function ogiveLines(classCount, itemCount,  id) {
 
 
 
+
+function calculateStandardDeviation(dataArray) {
+
+    const average = dataAverage(dataArray);
+
+    let SDSum = 0
+
+    for (let i = 0; i < dataArray.length; i++) {
+
+        SDSum += (dataArray[i] - average) ** 2
+
+    }
+
+    SD = Math.sqrt(SDSum / dataArray.length)
+
+    return SD;
+
+}
+
+
+
+function dataAverage(dataArray) {
+
+    let sum = 0;
+
+    for (let i = 0; i < dataArray.length; i++) {
+
+        sum += dataArray[i];
+
+    }
+
+
+    return sum / dataArray.length;
+
+    
+
+}
 
 function sumData(dataArray) {
     let ans = 0;
@@ -1384,4 +1641,6 @@ function colorCycleCheck(count) {
 //init code
 
 
-renderGraph("ogive", "Income", 7)
+renderGraph("scatterplot", "Approval of Congress", "Income");
+
+renderGraph("normalDistribution", "Income");

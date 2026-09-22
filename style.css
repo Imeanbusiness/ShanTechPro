@@ -137,6 +137,14 @@ body {
     transform: translate(-50%, 50%);
 }
 
+.preciseGraphPoint {
+    width: 8px;
+    height: 8px;
+    border-radius: 30%;
+    background-color: black;
+    transform: translate(-50%, 50%);
+}
+
 .pieChart {
     height: 700px;
     width: 700px;
