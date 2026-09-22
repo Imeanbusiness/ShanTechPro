@@ -825,7 +825,7 @@ function normalDistributionGraph(data1) {
 
     document.getElementById(GRAPHCLASSES.yAxisTitle+ "Text" +myId).innerHTML = parentData.parentItem;
 
-    const maxY = Math.round(data1Names.length / (xAxisLines / 2)); //0.4, or 40% is normally the max value on the standard graph
+    const maxY = Math.round(0.4 * data1Names.length); //0.4, or 40% is normally the max value on the standard graph
 
     const paramY = [0, maxY];
 
@@ -844,25 +844,56 @@ function normalDistributionGraph(data1) {
 
     const trueMaxX = graphDimensions[1];
 
-    const graphPointsCount = Constants.CANVASSIDELENGTH / 2.3
+    const graphPointsCount = Constants.CANVASSIDELENGTH / 5
 
     const graphPointInterval = (trueMaxX - trueMinX) / graphPointsCount
 
-    for (let i = 0; i < graphPointsCount; i++) { //140 graph points
+    for (let i = - graphPointsCount/2; i < graphPointsCount / 2; i++) { //140 graph points
         
-        const point = document.createElement("div");
+        const line = document.createElement("div");
 
-        const xValue = trueMinX + i * graphPointInterval;
+        const xValue1 = (- (i - 0.5) / (graphPointsCount)) * xAxisLines;
 
-        point.className = "variablePosition preciseGraphPoint";
+        const xValue2 = ( - (i + 0.5) / (graphPointsCount)) * xAxisLines;
+
+        const trueXValue = (xValue1+xValue2) / 2;
+
+        const yValue1 = (Math.E ** -( (1/2) * ((xValue1)) ** 2)) / (Math.sqrt(2*Math.PI)) * (maxY / trueMaxY) * Constants.CANVASSIDELENGTH;
+
+        const yValue2 = (Math.E ** -( (1/2) * ((xValue2)) ** 2)) / (Math.sqrt(2*Math.PI)) * (maxY / trueMaxY) * Constants.CANVASSIDELENGTH;
+
+        const trueYValue = (Math.E ** -( (1/2) * ((trueXValue)) ** 2)) / (Math.sqrt(2*Math.PI)) * (maxY / trueMaxY) * Constants.CANVASSIDELENGTH;
+
+        const dy = yValue2 - yValue1;
         
-        point.style.left = (i / (graphPointsCount) ) * Constants.CANVASSIDELENGTH+"px";
+        const dx = Constants.CANVASSIDELENGTH / graphPointsCount;
 
-        point.style.bottom = (Math.E ** -( (1/2) * ((xValue - average) / standardDeviation) ** 2)) / (standardDeviation*Math.sqrt(2*Math.PI)) * (data1Names.length / trueMaxY) * Constants.CANVASSIDELENGTH+"px";
+        line.className = "variablePosition graphableLine";
 
-        document.getElementById(GRAPHCLASSES.graphCanvas+myId).appendChild(point);
+        line.style.width = Math.sqrt( (dy ** 2) + (dx ** 2) ) + 3 + "px";
+
+        if (i == -graphPointsCount/2) line.style.width = 0+ "px";
+
+        if (i == (graphPointsCount/2)+1) line.style.width = Math.sqrt( (dy ** 2) + (dx ** 2) )+ "px";
+
+        line.style.height = "3px";
+
+        line.style.borderRadius = "50%";
+
+        const rotationFactor = -Math.atan((dy) / (dx)) * (180 / Math.PI);
+
+        line.style.transform = "translate(-50%, 50%) rotate("+rotationFactor+"deg)";
         
-        console.log((Math.E ** -( (1/2) * ((xValue - average) / standardDeviation) ** 2)) / (standardDeviation*Math.sqrt(2*Math.PI)) * (data1Names.length / trueMaxY) * Constants.CANVASSIDELENGTH)
+        line.style.left = ((i + graphPointsCount / 2) / (graphPointsCount) ) * Constants.CANVASSIDELENGTH+"px";
+
+        line.style.bottom = trueYValue+"px";
+
+        document.getElementById(GRAPHCLASSES.graphCanvas+myId).appendChild(line);
+        
+        //console.log(Math.sqrt( (dy ** 2) + (dx ** 2) ))
+
+        console.log(xValue1)
+        console.log(xValue2)
 
     }
 
@@ -1107,7 +1138,7 @@ function normalDistributionLines(paramY, paramX,  id, xAxisLines) {
     const linesY = 11;
 
     let startValueY  = paramY[0];
-    let maxValue = paramY[1];
+    let maxValue = paramY[1] / 2;
     //console.log(startValue);
 
     const lineInterval = Math.round(((maxValue - startValueY)/ 6), 1);
@@ -1643,4 +1674,4 @@ function colorCycleCheck(count) {
 
 renderGraph("scatterplot", "Approval of Congress", "Income");
 
-renderGraph("normalDistribution", "Income");
+renderGraph("normalDistribution", "Approval of Congress");
