@@ -844,7 +844,7 @@ function normalDistributionGraph(data1) {
 
     const trueMaxX = graphDimensions[1];
 
-    const graphPointsCount = Constants.CANVASSIDELENGTH / 5
+    const graphPointsCount = Constants.CANVASSIDELENGTH / 5;
 
     const graphPointInterval = (trueMaxX - trueMinX) / graphPointsCount
 
@@ -1141,9 +1141,9 @@ function normalDistributionLines(paramY, paramX,  id, xAxisLines) {
     let maxValue = paramY[1] / 2;
     //console.log(startValue);
 
-    const lineInterval = Math.round(((maxValue - startValueY)/ 6), 1);
+    let lineInterval = Math.round(((maxValue - startValueY)/ 6), 1);
 
-
+    if (lineInterval < 1) lineInterval = 1;
 
     for (i = 0; i < linesY; i++) {
         const newLabel = document.createElement("p");
@@ -1537,7 +1537,7 @@ function makeLinesY(dataCounts, id, isData2=false, type="normal") {
 
         newLabel.className = "variablePosition";
         newLabel.style.bottom = (i * Constants.CANVASSIDELENGTH / 11) + "px";
-        newLabel.innerHTML = (startValue + i*lineInterval);
+        newLabel.innerHTML = (startValue + i*lineInterval).toPrecision(2);
 
         document.getElementById(GRAPHCLASSES.yAxisLabels+id).appendChild(newLabel);
 
