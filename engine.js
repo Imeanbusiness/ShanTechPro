@@ -1,14 +1,25 @@
 //Constants
 
 const Constants = {
+
+    //Modify constants based on your project!
+
     REFERENCESIZE: 1920*1080, //1080p optimized
 
     WINDOWRESIZEINTERVAL: 500, //Resize every 0.5 seconds
 
-    CANVASSIDELENGTH: 700, //sidelength of graph canvas
+    CANVASSIDELENGTH: 700, //sidelength of graph canvas. Modify to your liking.
 
-    BARSECTIONCONSTANT: 2 //Add 2 spacers on the side
+    BARSECTIONCONSTANT: 2, //Add 2 spacers on the side. DO NOT MODIFY!
+
+    SIGFIGCONSTANT: 4, // set sig figs as 4 by default. Modify to your liking.
+
+    DISTRIBUTIONZVALUES: 4 // set Z values!
 }
+
+
+
+
 
 const GRAPHCLASSES = {
     graphParent : "graph",
@@ -71,7 +82,7 @@ const COLORCYCLE = [
 ]; // IN ORDER TOO!!!
 
 
-// Window Management
+// Window Management + Graphics Management
 
 
 function resizeWindow() {
@@ -84,9 +95,49 @@ function resizeWindow() {
     document.body.style.zoom = ZoomLevel;
 }
 
+let graphicsSettings = {
+    "DISTRIBUTIONLINES" : Constants.CANVASSIDELENGTH / 5
+}
+
 setInterval(resizeWindow, Constants.WINDOWRESIZEINTERVAL);
 
 resizeWindow();
+
+
+function setGraphicsMode(mode) {
+
+    switch (mode) {
+
+        case "low":
+
+            graphicsSettings["DISTRIBUTIONLINES"] = Constants.CANVASSIDELENGTH / 20;
+            break;
+        
+        case "medium":
+
+            graphicsSettings["DISTRIBUTIONLINES"] = Constants.CANVASSIDELENGTH / 5;
+            break;
+
+        case "high":
+
+            graphicsSettings["DISTRIBUTIONLINES"] = Constants.CANVASSIDELENGTH;
+            break;
+
+        case "ultra":
+
+            graphicsSettings["DISTRIBUTIONLINES"] = Constants.CANVASSIDELENGTH * 5;
+            break;
+
+    }
+
+
+
+
+}
+
+
+setGraphicsMode("medium");
+
 
 
 // demoData
@@ -330,6 +381,8 @@ function renderGraph(type, data1, data2="null", data3="null") { //logic + render
         case "normalDistribution":
             normalDistributionGraph(data1);
             break;
+        case "histogram":
+            histogramGraph(data1, data2);
         default:
             console.log("Invalid graph type!");
             break;
@@ -596,7 +649,7 @@ function pieGraph(data1, data2) {
         oldDeg = currentDeg
 
         currentDeg += (data1Counts[i] / data1Total) * 360;
-
+        
         conicGradient += COLORCYCLE[colorCycle]+" "+oldDeg+"deg "+currentDeg+"deg";
     
         colorCycle = colorCycleCheck(colorCycle);
@@ -695,7 +748,7 @@ function ogiveGraph(data1, data2) {
 
                 if (data1Names[j] > classNames[i-2] && data1Names[j] <= classNames[i-1]) {
                     currentCount+=data1Counts[j];
-                    console.log(data1Names[j]);
+                    //console.log(data1Names[j]);
                 }
 
             } catch {
@@ -765,9 +818,9 @@ function ogiveGraph(data1, data2) {
 
             newLine.style.width = Math.sqrt(dx*dx + dy*dy) + "px";
 
-            console.log(lastX, lastY)
+            //console.log(lastX, lastY)
 
-            console.log(dx, dy);
+            //console.log(dx, dy);
 
             const rotationFactor = -Math.atan((dy) / (dx)) * (180 / Math.PI);
 
@@ -807,10 +860,10 @@ function normalDistributionGraph(data1) {
     
     const graphName = parentData.parentItem + " Count vs " + data1;
 
-    const average = parseFloat(dataAverage(data1Names).toPrecision(4));
+    const average = parseFloat(dataAverage(data1Names).toPrecision(Constants.SIGFIGCONSTANT));
 
     
-    const standardDeviation = parseFloat(calculateStandardDeviation(data1Names).toPrecision(4));
+    const standardDeviation = parseFloat(calculateStandardDeviation(data1Names).toPrecision(Constants.SIGFIGCONSTANT));
     
     console.log("Average: " +average)
     console.log("SD: "+standardDeviation)
@@ -844,7 +897,7 @@ function normalDistributionGraph(data1) {
 
     const trueMaxX = graphDimensions[1];
 
-    const graphPointsCount = Constants.CANVASSIDELENGTH / 5;
+    const graphPointsCount = graphicsSettings["DISTRIBUTIONLINES"];
 
     const graphPointInterval = (trueMaxX - trueMinX) / graphPointsCount
 
@@ -878,7 +931,7 @@ function normalDistributionGraph(data1) {
 
         line.style.height = "3px";
 
-        line.style.borderRadius = "50%";
+        line.style.borderRadius = "25%";
 
         const rotationFactor = -Math.atan((dy) / (dx)) * (180 / Math.PI);
 
@@ -901,6 +954,95 @@ function normalDistributionGraph(data1) {
 
 }
 
+
+
+function histogramGraph(data1, data2) {
+
+    const myId = "No" + graphRenderedTimes;
+    
+    graphRenderedTimes++;
+    
+    if (data2=="null" || !Number.isInteger(data2) || data2 < 1 || !verifyData(parentData, data1)) return;
+    
+    data1Counts = [];
+    data1Names = [];
+    
+    countData(data1, data1Names, data1Counts);
+    
+    if (verifyInt(data1Names) == false) return;
+    
+    const graphName = parentData.parentItem + " Count vs " + data1;
+
+    const dataSum = sumData(data1Counts);
+
+    dataSort(data1Names, data1Counts);
+
+    const maxValue = Math.max(...data1Names);
+
+    const minValue = Math.min(...data1Names);
+
+    console.log(maxValue)
+
+    const classWidth = (maxValue - minValue) / data2;
+
+    let classNames = [];
+
+    let classCount = [];
+
+    for (let i = 0; i < data2; i++) { //+1 because we want it to end at the max value.
+
+        let upperLimit = parseFloat((minValue + ((i+1) * classWidth)).toPrecision(Constants.SIGFIGCONSTANT));
+
+        let lowerLimit = parseFloat((minValue + ((i) * classWidth)).toPrecision(Constants.SIGFIGCONSTANT));
+
+        if (i == 0) lowerLimit = minValue;
+
+
+        if (i == data2 - 1) upperLimit = maxValue;
+
+
+        classNames.push(lowerLimit.toString() + " - " + upperLimit.toString());
+
+        classCount.push(0)
+
+        if (i == 0) classCount[0] = 1;
+
+        for (let j = 0; j < parentData[data1].length; j++) {
+            //console.log(data1Names[j])
+
+            console.log(lowerLimit)
+
+            if (parentData[data1][j] > lowerLimit && parentData[data1][j] <= upperLimit) {
+
+
+                classCount[i]++;
+            }
+        }
+        console.log(classCount)
+    }
+
+    console.log(classNames);
+
+    const interval = Math.round(classNames[1] - classNames[0]);
+
+    makeGraph("end", "end", myId);
+
+    document.getElementById(GRAPHCLASSES.graphTitle+ "Text" +myId).innerHTML = graphName;
+
+    document.getElementById(GRAPHCLASSES.xAxisTitle+ "Text" +myId).innerHTML = data1;
+
+    document.getElementById(GRAPHCLASSES.yAxisTitle+ "Text" +myId).innerHTML = parentData.parentItem;
+
+    const graphSections = calculateBarWidth(data2);
+
+    const graphDataDimensions = makeLinesY(data1Counts, myId);
+
+    //console.log(graphDataDimensions)
+
+    makeBars(myId, graphDataDimensions[0], graphDataDimensions[1], graphSections, classCount, classNames);
+
+    
+}
 
 
 
@@ -1202,7 +1344,7 @@ function normalDistributionLines(paramY, paramX,  id, xAxisLines) {
 
         newLabel.className = "variablePosition";
         newLabel.style.left = (i * Constants.CANVASSIDELENGTH / linesX) + "px";
-        newLabel.innerHTML = ((startValue + (i * interval)).toFixed(2));
+        newLabel.innerHTML = parseFloat((startValue + (i * interval)).toPrecision(4));
 
         newLabel.style.fontSize = fontSize+"px";
 
@@ -1233,8 +1375,6 @@ function normalDistributionLines(paramY, paramX,  id, xAxisLines) {
 
 
 } 
-
-
 
 
 
@@ -1320,7 +1460,7 @@ function ogiveLines(classCount, itemCount,  id) {
     //console.log(startValue);
 
 
-    const interval = Math.round(classCount[1] - classCount[0], 0);
+    const interval = parseFloat((classCount[1] - classCount[0]).toPrecision(Constants.SIGFIGCONSTANT));
     
     startValue = minValue - interval;
 
@@ -1332,7 +1472,7 @@ function ogiveLines(classCount, itemCount,  id) {
 
         newLabel.className = "variablePosition";
         newLabel.style.left = (i * Constants.CANVASSIDELENGTH / linesX) + "px";
-        newLabel.innerHTML = (minValue + (i-1) *interval);
+        newLabel.innerHTML = parseFloat((minValue + (i-1) *interval).toPrecision(Constants.SIGFIGCONSTANT));
         newLabel.style.fontSize = Math.min(15, 15 * 13 / (linesX))+"px";
 
         if (i==0) newLabel.innerHTML = (startValue);
@@ -1528,7 +1668,7 @@ function makeLinesY(dataCounts, id, isData2=false, type="normal") {
 
     trueLineInterval = lineInterval;
 
-    lineInterval = parseFloat(lineInterval.toPrecision(2));
+    lineInterval = parseFloat(lineInterval.toPrecision(Constants.SIGFIGCONSTANT));
 
 
 
@@ -1537,7 +1677,7 @@ function makeLinesY(dataCounts, id, isData2=false, type="normal") {
 
         newLabel.className = "variablePosition";
         newLabel.style.bottom = (i * Constants.CANVASSIDELENGTH / 11) + "px";
-        newLabel.innerHTML = (startValue + i*lineInterval).toPrecision(2);
+        newLabel.innerHTML = parseFloat((startValue + i*lineInterval).toPrecision(Constants.SIGFIGCONSTANT));
 
         document.getElementById(GRAPHCLASSES.yAxisLabels+id).appendChild(newLabel);
 
@@ -1585,7 +1725,7 @@ function makeLinesX(dataCounts, id, isData2=false, type="normal") {
     if (type=="scatter") lineInterval = ((maxValue - startValue)/ 10);
 
 
-    lineInterval = parseFloat(lineInterval.toPrecision(2));
+    lineInterval = parseFloat(lineInterval.toPrecision(Constants.SIGFIGCONSTANT));
 
 
 
@@ -1594,7 +1734,7 @@ function makeLinesX(dataCounts, id, isData2=false, type="normal") {
 
         newLabel.className = "variablePosition";
         newLabel.style.left = (i * Constants.CANVASSIDELENGTH / 11) + "px";
-        newLabel.innerHTML = (startValue + i*lineInterval);
+        newLabel.innerHTML = parseFloat((startValue + i*lineInterval).toPrecision(Constants.SIGFIGCONSTANT));
 
         document.getElementById(GRAPHCLASSES.xAxisLabels+id).appendChild(newLabel);
 
@@ -1671,7 +1811,11 @@ function colorCycleCheck(count) {
 
 //init code
 
+//renderGraph("pie", "Department")
 
-renderGraph("scatterplot", "Approval of Congress", "Income");
+renderGraph("bar", "Department");
 
-renderGraph("normalDistribution", "Approval of Congress");
+//renderGraph("normalDistribution", "Income");
+
+
+
