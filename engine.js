@@ -1738,7 +1738,7 @@ function makeLinesY(dataCounts, id, isData2=false, type="normal") {
     }
     //console.log(startValue);
 
-    lineInterval = sigFigify(((maxValue - startValue)/ (lines - 2)));
+    lineInterval = Math.ceil(((maxValue - startValue)/ (lines - 2)));
 
     if (type=="scatter") lineInterval = ((maxValue - startValue)/ (lines - 1));
 
