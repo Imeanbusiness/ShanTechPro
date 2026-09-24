@@ -383,6 +383,10 @@ function renderGraph(type, data1, data2="null", data3="null") { //logic + render
             break;
         case "histogram":
             histogramGraph(data1, data2);
+            break;
+        case "dotPlot":
+            dotPlotGraph(data1, data2);
+            break;
         default:
             console.log("Invalid graph type!");
             break;
@@ -649,7 +653,7 @@ function pieGraph(data1, data2) {
         oldDeg = currentDeg
 
         currentDeg += (data1Counts[i] / data1Total) * 360;
-        
+
         conicGradient += COLORCYCLE[colorCycle]+" "+oldDeg+"deg "+currentDeg+"deg";
     
         colorCycle = colorCycleCheck(colorCycle);
@@ -1045,8 +1049,86 @@ function histogramGraph(data1, data2) {
 }
 
 
+function dotPlotGraph(data1, data2) {
 
+    const myId = "No" + graphRenderedTimes;
+    
+    graphRenderedTimes++;
+
+    if (!verifyData(parentData, data1) || !verifyData(parentData, data2)) return;
+    
+    
+
+    if (!verifyInt(parentData[data2])) return; //Only 1 MUST be an int dataset. 
+
+
+    const graphName = parentData.parentItem+"'s "+data1+ " vs "+data2;
+
+    let data1Counts = [];
+    
+    let data1Names = [];
+
+    let data2Counts = [];
+
+    let data2Names = [];
+
+
+    countData(data1, data1Names, data1Counts);
+
+    dataSort(data1Names, data1Counts);
+
+  
+    makeGraph("end", "end", myId);
+
+    document.getElementById(GRAPHCLASSES.graphTitle+ "Text" +myId).innerHTML = graphName;
+
+    document.getElementById(GRAPHCLASSES.xAxisTitle+ "Text" +myId).innerHTML = data1;
+
+    document.getElementById(GRAPHCLASSES.yAxisTitle+ "Text" +myId).innerHTML = data2;
+
+    makeCustomLinesX(data1Names, myId);
+
+    const maxY = makeLinesY(parentData[data2], myId);
+
+    const linesX = data1Names.length + 1; //+1 because there is an extra line.
+
+    const intervalX = Constants.CANVASSIDELENGTH / linesX;
+
+    for (let i = 0; i < parentData[data1].length; i++) {
+
+        const point = document.createElement("div");
+        
+        point.className = "graphPoint variablePosition";
+
+        point.style.left = intervalX * (data1Names.indexOf(parentData[data1][i]) + 1 )+ "px";
+
+        point.style.bottom = Constants.CANVASSIDELENGTH * ((parentData[data2][i] - maxY[1]) / maxY[0]) + "px";
+
+        document.getElementById(GRAPHCLASSES.graphCanvas+myId).appendChild(point);
+
+    }
+
+
+
+}
+
+
+
+
+
+// ##########################
 // BAR GRAPH SUBFUNCTIONS
+// ##########################
+
+
+
+
+
+
+
+
+
+
 
 
 function assignColors(dataNames) {
@@ -1234,10 +1316,6 @@ function makeBars(id, range, startingValue, graphSections, graphData1, graphData
     }
 
 }
-
-
-
-
 
 
 
@@ -1513,7 +1591,6 @@ function ogiveLines(classCount, itemCount,  id) {
 
 
 
-
 //#########################################################
 
 
@@ -1647,7 +1724,7 @@ function makeLinesY(dataCounts, id, isData2=false, type="normal") {
 
     //calculate lines
 
-    const lines = 11;
+    const lines = 12;
 
     let startValue  = 0;
     let maxValue = Math.max(...dataCounts);
@@ -1661,14 +1738,14 @@ function makeLinesY(dataCounts, id, isData2=false, type="normal") {
     }
     //console.log(startValue);
 
-    lineInterval = Math.ceil((maxValue - startValue)/ 9);
+    lineInterval = sigFigify(((maxValue - startValue)/ (lines - 2)));
 
-    if (type=="scatter") lineInterval = ((maxValue - startValue)/ 10);
+    if (type=="scatter") lineInterval = ((maxValue - startValue)/ (lines - 1));
 
 
     trueLineInterval = lineInterval;
 
-    lineInterval = parseFloat(lineInterval.toPrecision(Constants.SIGFIGCONSTANT));
+    lineInterval = sigFigify(lineInterval);
 
 
 
@@ -1676,7 +1753,7 @@ function makeLinesY(dataCounts, id, isData2=false, type="normal") {
         const newLabel = document.createElement("p");
 
         newLabel.className = "variablePosition";
-        newLabel.style.bottom = (i * Constants.CANVASSIDELENGTH / 11) + "px";
+        newLabel.style.bottom = (i * Constants.CANVASSIDELENGTH / lines) + "px";
         newLabel.innerHTML = parseFloat((startValue + i*lineInterval).toPrecision(Constants.SIGFIGCONSTANT));
 
         document.getElementById(GRAPHCLASSES.yAxisLabels+id).appendChild(newLabel);
@@ -1685,7 +1762,7 @@ function makeLinesY(dataCounts, id, isData2=false, type="normal") {
         const newLine = document.createElement("div");
 
         newLine.className = "graphLineY variablePosition";
-        newLine.style.bottom = (i * Constants.CANVASSIDELENGTH / 11) + "px";
+        newLine.style.bottom = (i * Constants.CANVASSIDELENGTH / lines) + "px";
             
         document.getElementById(GRAPHCLASSES.graphCanvas+id).appendChild(newLine);
         
@@ -1696,7 +1773,7 @@ function makeLinesY(dataCounts, id, isData2=false, type="normal") {
     
     
 
-    return [(lineInterval) * 11, startValue];
+    return [(lineInterval) * lines, startValue];
 
 }
 
@@ -1751,6 +1828,34 @@ function makeLinesX(dataCounts, id, isData2=false, type="normal") {
 
 
     return [(lineInterval) * 11, startValue];
+
+}
+
+function makeCustomLinesX(dataNames, id) {
+
+    const lines = dataNames.length+1; //extra line so that all lines are in the middle!
+
+    for (let i = 1; i < lines; i++) {
+
+        const newLabel = document.createElement("p");
+
+        newLabel.className = "variablePosition";
+        newLabel.style.left = (i * Constants.CANVASSIDELENGTH / lines) + "px";
+        newLabel.innerHTML = dataNames[i-1];
+        newLabel.style.transform = "translate(-50%, 0%)"
+        newLabel.style.fontSize = Math.min((15 / (lines / 12)), 15) + "px";
+
+        document.getElementById(GRAPHCLASSES.xAxisLabels+id).appendChild(newLabel);
+
+       
+        const newLine = document.createElement("div");
+
+        newLine.className = "graphLineX variablePosition";
+        newLine.style.left = (i * Constants.CANVASSIDELENGTH / lines) + "px";
+            
+        document.getElementById(GRAPHCLASSES.graphCanvas+id).appendChild(newLine);
+
+    }
 
 }
 
@@ -1809,11 +1914,19 @@ function colorCycleCheck(count) {
     }
 }
 
+function sigFigify(number) {
+
+    return parseFloat(number.toPrecision(Constants.SIGFIGCONSTANT));
+
+}
+
 //init code
 
 //renderGraph("pie", "Department")
 
-renderGraph("bar", "Department");
+renderGraph("bar", "Department", "Relationship Status");
+
+renderGraph("dotPlot", "Relationship Status", "Approval of Congress");
 
 //renderGraph("normalDistribution", "Income");
 
