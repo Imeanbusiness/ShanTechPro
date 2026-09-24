@@ -1039,7 +1039,7 @@ function histogramGraph(data1, data2) {
 
     const graphSections = calculateBarWidth(data2);
 
-    const graphDataDimensions = makeLinesY(data1Counts, myId);
+    const graphDataDimensions = makeLinesY(classCount, myId, true);
 
     //console.log(graphDataDimensions)
 
@@ -1926,7 +1926,7 @@ function sigFigify(number) {
 
 renderGraph("bar", "Department", "Relationship Status");
 
-renderGraph("dotPlot", "Relationship Status", "Approval of Congress");
+renderGraph("histogram", "Income", 5);
 
 //renderGraph("normalDistribution", "Income");
 
