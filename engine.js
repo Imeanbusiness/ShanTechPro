@@ -175,25 +175,25 @@ let demoData = {
     "Income": [91922,
             104658,
             49782,
-            8540,
-            39138,
+            80540,
+            49138,
             60587,
             136514,
             114973,
             101922,
             63671,
             43866,
-            31158,
-            12011,
+            71158,
+            62011,
             71330,
-            14737,
+            54737,
             67670,
             85462,
-            19226,
+            69226,
             144818,
             62395,
-            13091,
-            2692,
+            73091,
+            46592,
             95021,
             111978,
             41511,
@@ -282,7 +282,41 @@ let demoData = {
 
 let parentData = demoData;
 
-// Engine
+let targetDiv = "body";
+
+function setParentData(targetData) {
+
+    parentData = targetData;
+
+}
+
+function setParentItem(newParentItem) {
+
+    parentData.parentItem = newParentItem;
+
+}
+
+function setTargetDiv(newTargetDiv) {
+
+    targetDiv = newTargetDiv;
+
+}
+
+
+
+
+
+
+
+
+//##################
+// High Level Engine
+//##################
+
+
+
+
+
 
 let graphRenderedTimes = 0;
 
@@ -293,7 +327,8 @@ function makeGraph(xAlignment, yAlignment, id) {
     graphParent.className = "graph bordered";
     graphParent.id= GRAPHCLASSES.graphParent + id;
 
-    document.body.appendChild(graphParent);
+    if (targetDiv == "body") document.body.appendChild(graphParent);
+    else document.getElementById(targetDiv).appendChild(graphParent);
 
     for (let i =0; i < GRAPHSUBCLASSLIST.length; i++) {
 
@@ -386,6 +421,9 @@ function renderGraph(type, data1, data2="null", data3="null") { //logic + render
             break;
         case "dotPlot":
             dotPlotGraph(data1, data2);
+            break;
+        case "boxPlot":
+            boxPlotGraph(data1, data2);
             break;
         default:
             console.log("Invalid graph type!");
@@ -1088,7 +1126,7 @@ function dotPlotGraph(data1, data2) {
 
     makeCustomLinesX(data1Names, myId);
 
-    const maxY = makeLinesY(parentData[data2], myId);
+    const maxY = makeDistributedLinesY(parentData[data2], myId);
 
     const linesX = data1Names.length + 1; //+1 because there is an extra line.
 
@@ -1112,6 +1150,53 @@ function dotPlotGraph(data1, data2) {
 
 }
 
+function boxPlotGraph(data1, data2) {
+
+    const myId = "No" + graphRenderedTimes;
+    
+    graphRenderedTimes++;
+
+    if (data2 == "null") {
+
+        const graphName = parentData.parentItem +" Count vs "+data1;
+
+        let data1Counts = [];
+    
+        let data1Names = [];
+
+        countData(data1, data1Names, data1Counts);
+
+        dataSort(data1Names, data1Counts);
+
+        const maxValue = Math.max(...data1Counts)
+
+        const minValue = Math.min(...data1Counts);
+
+        makeGraph("end", "end", myId);
+
+        document.getElementById(GRAPHCLASSES.graphTitle+ "Text" +myId).innerHTML = graphName;
+
+        document.getElementById(GRAPHCLASSES.xAxisTitle+ "Text" +myId).innerHTML = data1;
+
+        document.getElementById(GRAPHCLASSES.yAxisTitle+ "Text" +myId).innerHTML = parentData.parentItem + " Count";
+
+        makeCustomLinesX(data1Names, myId);
+
+        makeDistributedLinesY(data1Counts, myId);
+
+        
+
+
+    } else {
+
+
+
+    }
+
+
+
+
+}
 
 
 
@@ -1777,6 +1862,57 @@ function makeLinesY(dataCounts, id, isData2=false, type="normal") {
 
 }
 
+function makeDistributedLinesY(dataCounts, id) {
+
+    const lines = 12;
+
+    let startValue  = 0;
+    let maxValue = Math.max(...dataCounts);
+    let minValue = Math.min(...dataCounts);
+
+    
+    startValue = minValue;
+
+    //console.log(startValue);
+
+    lineInterval = Math.ceil(((maxValue - startValue)/ (lines - 2)));
+
+    
+    trueLineInterval = lineInterval;
+    
+    lineInterval = sigFigify(lineInterval);
+    
+    startValue = sigFigify(startValue - lineInterval)
+
+
+    for (i = 0; i < lines; i++) {
+        const newLabel = document.createElement("p");
+
+        newLabel.className = "variablePosition";
+        newLabel.style.bottom = (i * Constants.CANVASSIDELENGTH / lines) + "px";
+        newLabel.innerHTML = parseFloat((startValue + i*lineInterval).toPrecision(Constants.SIGFIGCONSTANT));
+
+        document.getElementById(GRAPHCLASSES.yAxisLabels+id).appendChild(newLabel);
+
+       
+        const newLine = document.createElement("div");
+
+        newLine.className = "graphLineY variablePosition";
+        newLine.style.bottom = (i * Constants.CANVASSIDELENGTH / lines) + "px";
+            
+        document.getElementById(GRAPHCLASSES.graphCanvas+id).appendChild(newLine);
+        
+
+    }
+
+
+    
+    
+
+    return [(lineInterval) * lines, startValue];
+
+}
+
 function makeLinesX(dataCounts, id, isData2=false, type="normal") {
 
     //calculate lines
@@ -1924,9 +2060,13 @@ function sigFigify(number) {
 
 //renderGraph("pie", "Department")
 
-renderGraph("bar", "Department", "Relationship Status");
+//renderGraph("bar", "Department", "Relationship Status");
 
-renderGraph("histogram", "Income", 5);
+//renderGraph("bar", "Department");
+
+renderGraph("boxPlot", "Department")
+
+renderGraph("dotPlot", "Department", "Income")
 
 //renderGraph("normalDistribution", "Income");
 
