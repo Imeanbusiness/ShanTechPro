@@ -12,9 +12,11 @@ const Constants = {
 
     BARSECTIONCONSTANT: 2, //Add 2 spacers on the side. DO NOT MODIFY!
 
-    SIGFIGCONSTANT: 4, // set sig figs as 4 by default. Modify to your liking.
+    SIGFIGCONSTANT: 3, // set sig figs as 4 by default. Modify to your liking.
 
-    DISTRIBUTIONZVALUES: 4 // set Z values!
+    DISTRIBUTIONZVALUES: 4, // set Z values!
+ 
+    AXISLINES: 11 // set axis lines. Some graphs will override this.
 }
 
 
@@ -910,7 +912,7 @@ function normalDistributionGraph(data1) {
     console.log("Average: " +average)
     console.log("SD: "+standardDeviation)
 
-    const xAxisLines = 8;
+    const xAxisLines = DISTRIBUTIONZVALUES * 2;
 
     makeGraph("end", "end", myId);
 
@@ -1131,6 +1133,8 @@ function dotPlotGraph(data1, data2) {
     const linesX = data1Names.length + 1; //+1 because there is an extra line.
 
     const intervalX = Constants.CANVASSIDELENGTH / linesX;
+    
+    
 
     for (let i = 0; i < parentData[data1].length; i++) {
 
@@ -1140,7 +1144,7 @@ function dotPlotGraph(data1, data2) {
 
         point.style.left = intervalX * (data1Names.indexOf(parentData[data1][i]) + 1 )+ "px";
 
-        point.style.bottom = Constants.CANVASSIDELENGTH * ((parentData[data2][i] - maxY[1]) / maxY[0]) + "px";
+        point.style.bottom = Constants.CANVASSIDELENGTH * ((parentData[data2][i] - maxY[1]) / (maxY[0] - maxY[1])) + "px";
 
         document.getElementById(GRAPHCLASSES.graphCanvas+myId).appendChild(point);
 
@@ -1156,46 +1160,237 @@ function boxPlotGraph(data1, data2) {
     
     graphRenderedTimes++;
 
-    if (data2 == "null") {
-
-        const graphName = parentData.parentItem +" Count vs "+data1;
-
-        let data1Counts = [];
+    if (!verifyData(parentData, data1) || !verifyData(parentData, data2)) return;
     
-        let data1Names = [];
+    if (!verifyInt(parentData[data2])) return; //Only 1 MUST be an int dataset. 
 
-        countData(data1, data1Names, data1Counts);
+    const graphName = parentData.parentItem +"'s " +data2+" vs "+data1;
 
-        dataSort(data1Names, data1Counts);
+    let data1Counts = [];
+    
+    let data1Names = [];
 
-        const maxValue = Math.max(...data1Counts)
+    let data1Arrays = [];
 
-        const minValue = Math.min(...data1Counts);
+    let data2Names = [];
 
-        makeGraph("end", "end", myId);
+    let data2Counts = [];
 
-        document.getElementById(GRAPHCLASSES.graphTitle+ "Text" +myId).innerHTML = graphName;
+    countData(data1, data1Names, data1Counts);
 
-        document.getElementById(GRAPHCLASSES.xAxisTitle+ "Text" +myId).innerHTML = data1;
+    countData(data2, data2Names, data2Counts)
 
-        document.getElementById(GRAPHCLASSES.yAxisTitle+ "Text" +myId).innerHTML = parentData.parentItem + " Count";
+    for (let i = 0; i < data1Names.length; i++) { //assign specific arrays to each category
 
-        makeCustomLinesX(data1Names, myId);
+        let myArray = [];
 
-        makeDistributedLinesY(data1Counts, myId);
+        for (let j = 0; j < parentData[data1].length; j++) {
 
-        
+            if (parentData[data1][j] == data1Names[i]) {
 
+                myArray.push(parentData[data2][j]);
 
-    } else {
+            }
 
+        }
 
+        data1Arrays.push(myArray);
 
     }
 
+    
+    dataSort(data1Names, data1Arrays);
+
+    
+
+    let data1Medians = [];
+
+    for (let i = 0; i < data1Arrays.length; i++) {
+
+        dataSort(data1Arrays[i]);     
+        
+
+        let dataMedianID = data1Arrays[i].length;
+
+        if (Number.isInteger((dataMedianID - 1) / 2)) {
+
+            data1Medians.push(data1Arrays[i][(dataMedianID - 1) / 2]);
+
+        } else {
+
+            const UpperMedianID = (dataMedianID / 2);
+
+            const lowerMedianID = (dataMedianID / 2) - 1;
+
+            const trueMedian = data1Arrays[i][lowerMedianID] + ((data1Arrays[i][UpperMedianID] - data1Arrays[i][lowerMedianID]) / 2)
+
+            data1Medians.push(trueMedian);
+
+        }
+        
+
+    }
+
+    console.log(data1Arrays);
+
+    //console.log(data1Medians);
+
+    const maxValue = Math.max(...parentData[data2]);
+
+    const minValue = Math.min(...parentData[data2]);
+
+    makeGraph("end", "end", myId);
+
+    document.getElementById(GRAPHCLASSES.graphTitle+ "Text" +myId).innerHTML = graphName;
+
+    document.getElementById(GRAPHCLASSES.xAxisTitle+ "Text" +myId).innerHTML = data1;
+
+    document.getElementById(GRAPHCLASSES.yAxisTitle+ "Text" +myId).innerHTML = parentData.parentItem + " Count";
+
+    makeCustomLinesX(data1Names, myId);
+
+    const maxMinY = makeDistributedLinesY(parentData[data2], myId);
+
+    const sectionYAxisSize = (maxMinY[0] - maxMinY[1]);
+
+    console.log("sectionYAxisSize", sectionYAxisSize)
+
+    const graphSectionSize = (Constants.CANVASSIDELENGTH / (data1Names.length + 1))
+
+    //console.log(graphSectionSize)
+
+    let colorCycle = 0
+
+    for (let i = 0; i < data1Names.length; i++) {
+
+        const relativeMinValue = data1Arrays[i][0];
+
+        const relativeMaxValue = data1Arrays[i][data1Arrays[i].length - 1];
+        
+        const barLeft = (graphSectionSize * (i+1));
+
+        const barWidth = (graphSectionSize / 2);
+        
+        const marginDiv = document.createElement("div");
+
+        marginDiv.className = "variablePosition";
+
+        marginDiv.id = "graphNo"+myId+"marginDiv"+i;
+
+        marginDiv.style.transform = ("translate( -50%, 0%)");
+
+        marginDiv.style.left = barLeft + "px";
+
+        marginDiv.style.bottom = ((relativeMinValue - maxMinY[1]) / sectionYAxisSize) * Constants.CANVASSIDELENGTH + "px";
+
+        marginDiv.style.height = ((relativeMaxValue - relativeMinValue) / sectionYAxisSize) * Constants.CANVASSIDELENGTH + "px";
+
+        marginDiv.style.width = barWidth + "px"
+
+        marginDiv.style.borderBlock = "1px solid black";
+
+        marginDiv.style.zIndex = "-5";
+
+        document.getElementById(GRAPHCLASSES.graphCanvas + myId).appendChild(marginDiv);
+
+        const marginLine = document.createElement("div");
+
+        marginLine.style.width = "1px";
+
+        marginLine.style.height = ((relativeMaxValue - relativeMinValue) / sectionYAxisSize) * Constants.CANVASSIDELENGTH + "px";
+
+        marginLine.style.backgroundColor = "black";
+
+        marginLine.style.zIndex = "-5";
+
+        document.getElementById("graphNo"+myId+"marginDiv"+i).appendChild(marginLine);
+
+        const quartileFactor = ((data1Arrays[i].length - 1) % 4) / 4;
+
+        const quartile1Id =  Math.floor(((data1Arrays[i].length - 1)) / 4) //the low quartile.
+
+        let quartile1Value = data1Arrays[i][quartile1Id];
+
+        try {
+            
+            
+            quartile1Value += quartileFactor * (data1Arrays[i][quartile1Id+1] - quartile1Value)
+            
+            
+        } catch {
+            
+            quartile1Value = data1Arrays[i][quartile1Id];
+            
+        }
+        
+        const quartile3Id = Math.floor(((data1Arrays[i].length - 1)) * 0.75);
+        
+        let quartile3Value = data1Arrays[i][quartile3Id];
 
 
+        try {
+            
+            
+            quartile3Value += quartileFactor * (data1Arrays[i][quartile3Id+1] - quartile3Value)
+            
+            
+        } catch {
+            
+            quartile3Value = data1Arrays[i][quartile3Id];
+            
+        }
+        
+        
+        const barDiv = document.createElement("div");
 
+        barDiv.className = "variablePosition"
+
+        barDiv.style.bottom = ((quartile1Value - maxMinY[1]) / (sectionYAxisSize)) * Constants.CANVASSIDELENGTH + "px";
+
+        barDiv.style.height = ((quartile3Value - quartile1Value) / sectionYAxisSize) * Constants.CANVASSIDELENGTH + "px";
+
+        barDiv.style.width = barWidth + "px"
+
+        barDiv.style.transform = "translate(-50%, 0%)";
+
+        barDiv.style.backgroundColor = COLORCYCLE[colorCycle];
+
+        barDiv.style.left = barLeft+"px";
+
+        barDiv.style.border = "1px solid black";
+
+        colorCycle = colorCycleCheck(colorCycle);
+
+        document.getElementById(GRAPHCLASSES.graphCanvas+myId).appendChild(barDiv);
+
+        const medianDiv = document.createElement("div");
+
+        medianDiv.className = "variablePosition";
+        
+        medianDiv.style.transform = "translate(-50%, 50%)"
+
+        medianDiv.style.left = barLeft+"px";
+
+        medianDiv.style.height = "1px";
+
+        medianDiv.style.width = (graphSectionSize / 2)+"px";
+
+        medianDiv.style.backgroundColor = "black";
+
+        medianDiv.style.zIndex = "2";
+        
+        medianDiv.style.bottom = ((data1Medians[i] - maxMinY[1]) / sectionYAxisSize) * Constants.CANVASSIDELENGTH + "px";
+
+        document.getElementById(GRAPHCLASSES.graphCanvas+myId).appendChild(medianDiv);
+
+
+        
+        
+    }
+
+
+    
+    
 }
 
 
@@ -1809,7 +2004,7 @@ function makeLinesY(dataCounts, id, isData2=false, type="normal") {
 
     //calculate lines
 
-    const lines = 12;
+    const lines = Constants.AXISLINES;
 
     let startValue  = 0;
     let maxValue = Math.max(...dataCounts);
@@ -1864,7 +2059,7 @@ function makeLinesY(dataCounts, id, isData2=false, type="normal") {
 
 function makeDistributedLinesY(dataCounts, id) {
 
-    const lines = 12;
+    const lines = Constants.AXISLINES;
 
     let startValue  = 0;
     let maxValue = Math.max(...dataCounts);
@@ -1909,7 +2104,7 @@ function makeDistributedLinesY(dataCounts, id) {
     
     
 
-    return [(lineInterval) * lines, startValue];
+    return [startValue + (lineInterval) * lines, startValue];
 
 }
 
@@ -1917,7 +2112,7 @@ function makeLinesX(dataCounts, id, isData2=false, type="normal") {
 
     //calculate lines
 
-    const lines = 11;
+    const lines = Constants.AXISLINES;
 
     let startValue  = 0;
     let maxValue = Math.max(...dataCounts);
@@ -1995,7 +2190,7 @@ function makeCustomLinesX(dataNames, id) {
 
 }
 
-function dataSort(dataNames, dataNumbers) {
+function dataSort(dataNames, dataNumbers = "null") {
 
     const originalNames = [...dataNames];
     let sortedNames = dataNames;
@@ -2023,16 +2218,23 @@ function dataSort(dataNames, dataNumbers) {
         sortedNames.sort((a, b) => a.localeCompare(b));
     }
 
-    const originalNumbers = [...dataNumbers];
-    let sortedNumbers = dataNumbers;
+    if (dataNumbers != "null") {
 
-    for (let i = 0; i < originalNames.length; i++) { 
 
-        newIndex = sortedNames.indexOf(originalNames[i]);
+        const originalNumbers = [...dataNumbers];
+        let sortedNumbers = dataNumbers;
+    
+        for (let i = 0; i < originalNames.length; i++) { 
+    
+            newIndex = sortedNames.indexOf(originalNames[i]);
+    
+            sortedNumbers[newIndex] = originalNumbers[i];
+    
+        }
 
-        sortedNumbers[newIndex] = originalNumbers[i];
 
     }
+ 
 
 
     //console.log(isNumber);
@@ -2064,7 +2266,7 @@ function sigFigify(number) {
 
 //renderGraph("bar", "Department");
 
-renderGraph("boxPlot", "Department")
+renderGraph("boxPlot", "Department", "Income")
 
 renderGraph("dotPlot", "Department", "Income")
 
