@@ -1,6 +1,6 @@
 //Constants
 
-const Constants = {
+let Constants = {
 
     //Modify constants based on your project!
 
@@ -12,7 +12,7 @@ const Constants = {
 
     BARSECTIONCONSTANT: 2, //Add 2 spacers on the side. DO NOT MODIFY!
 
-    SIGFIGCONSTANT: 3, // set sig figs as 4 by default. Modify to your liking.
+    SIGFIGCONSTANT: 4, // set sig figs as 4 by default. Modify to your liking.
 
     DISTRIBUTIONZVALUES: 4, // set Z values!
  
@@ -323,7 +323,7 @@ function setTargetDiv(newTargetDiv) {
 let graphRenderedTimes = 0;
 
 function makeGraph(xAlignment, yAlignment, id) {
-    const graphParent = document.createElement("div");
+    const graphParent = document.createElement("svg");
 
 
     graphParent.className = "graph bordered";
@@ -912,7 +912,7 @@ function normalDistributionGraph(data1) {
     console.log("Average: " +average)
     console.log("SD: "+standardDeviation)
 
-    const xAxisLines = DISTRIBUTIONZVALUES * 2;
+    const xAxisLines = Constants.DISTRIBUTIONZVALUES * 2;
 
     makeGraph("end", "end", myId);
 
@@ -988,9 +988,6 @@ function normalDistributionGraph(data1) {
         document.getElementById(GRAPHCLASSES.graphCanvas+myId).appendChild(line);
         
         //console.log(Math.sqrt( (dy ** 2) + (dx ** 2) ))
-
-        console.log(xValue1)
-        console.log(xValue2)
 
     }
 
@@ -1693,7 +1690,7 @@ function normalDistributionLines(paramY, paramX,  id, xAxisLines) {
     }
  
 
-    for (i = 0; i < linesX; i++) {
+    for (i = 0; i <= linesX; i++) {
 
 
 
@@ -1702,33 +1699,27 @@ function normalDistributionLines(paramY, paramX,  id, xAxisLines) {
 
         newLabel.className = "variablePosition";
         newLabel.style.left = (i * Constants.CANVASSIDELENGTH / linesX) + "px";
-        newLabel.innerHTML = parseFloat((startValue + (i * interval)).toPrecision(4));
+        newLabel.innerHTML = sigFigify((startValue + (i * interval)));
+        newLabel.style.transform = "translateX(-50%)"
 
         newLabel.style.fontSize = fontSize+"px";
 
-        console.log(startValue + (i * interval))
+        document.getElementById(GRAPHCLASSES.xAxisLabels+id).appendChild(newLabel);
 
-        if (i == linesX / 2) { //middle value
-
-
+        if (i != linesX) {
+            const newLine = document.createElement("div");
+    
+            newLine.className = "graphLineX variablePosition";
+            newLine.style.left = (i * Constants.CANVASSIDELENGTH / linesX) + "px";
+            if (i!=0) newLine.style.backgroundColor = "black";
+                
+            document.getElementById(GRAPHCLASSES.graphCanvas+id).appendChild(newLine);
+            
 
         }
 
-
-        document.getElementById(GRAPHCLASSES.xAxisLabels+id).appendChild(newLabel);
-
-       
-        const newLine = document.createElement("div");
-
-        newLine.className = "graphLineX variablePosition";
-        newLine.style.left = (i * Constants.CANVASSIDELENGTH / linesX) + "px";
-        if (i!=0) newLine.style.backgroundColor = "black";
-            
-        document.getElementById(GRAPHCLASSES.graphCanvas+id).appendChild(newLine);
-        
-
     }
-
+    
     return [startValue, maxValue, (lineInterval * linesY)];
 
 
@@ -1793,6 +1784,7 @@ function ogiveLines(classCount, itemCount,  id) {
         newLabel.className = "variablePosition";
         newLabel.style.bottom = (i * Constants.CANVASSIDELENGTH / linesY) + "px";
         newLabel.innerHTML = (startValue + i*lineInterval);
+        newLabel.style.transform = "translateY(50%)";
 
         document.getElementById(GRAPHCLASSES.yAxisLabels+id).appendChild(newLabel);
 
@@ -1803,6 +1795,7 @@ function ogiveLines(classCount, itemCount,  id) {
         newLine.style.bottom = (i * Constants.CANVASSIDELENGTH / linesY) + "px";
             
         document.getElementById(GRAPHCLASSES.graphCanvas+id).appendChild(newLine);
+
     }
 
 
@@ -1824,26 +1817,37 @@ function ogiveLines(classCount, itemCount,  id) {
 
     if (minValue > 0 && startValue <0) startValue = 0;
 
+    let fontSize = 0;
 
-    for (i = 0; i < linesX; i++) {
+    try {
+
+        fontSize = Math.min(15,  15* 4/Math.sqrt(interval.toString().length));
+    } catch {
+        fontSize = 15; 
+    }
+
+    for (i = 0; i <= linesX; i++) {
         const newLabel = document.createElement("p");
 
         newLabel.className = "variablePosition";
         newLabel.style.left = (i * Constants.CANVASSIDELENGTH / linesX) + "px";
-        newLabel.innerHTML = parseFloat((minValue + (i-1) *interval).toPrecision(Constants.SIGFIGCONSTANT));
-        newLabel.style.fontSize = Math.min(15, 15 * 13 / (linesX))+"px";
+        newLabel.innerHTML = sigFigify((minValue + (i-1) *interval));
+        newLabel.style.fontSize = fontSize+"px";
+        newLabel.style.transform = "translateX(-50%)";
 
         if (i==0) newLabel.innerHTML = (startValue);
 
         document.getElementById(GRAPHCLASSES.xAxisLabels+id).appendChild(newLabel);
 
-       
-        const newLine = document.createElement("div");
+        if (i != linesX) {
+            const newLine = document.createElement("div");
+    
+            newLine.className = "graphLineX variablePosition";
+            newLine.style.left = (i * Constants.CANVASSIDELENGTH / linesX) + "px";
+                
+            document.getElementById(GRAPHCLASSES.graphCanvas+id).appendChild(newLine);
 
-        newLine.className = "graphLineX variablePosition";
-        newLine.style.left = (i * Constants.CANVASSIDELENGTH / linesX) + "px";
-            
-        document.getElementById(GRAPHCLASSES.graphCanvas+id).appendChild(newLine);
+        }
         
 
     }
@@ -2035,6 +2039,7 @@ function makeLinesY(dataCounts, id, isData2=false, type="normal") {
         newLabel.className = "variablePosition";
         newLabel.style.bottom = (i * Constants.CANVASSIDELENGTH / lines) + "px";
         newLabel.innerHTML = parseFloat((startValue + i*lineInterval).toPrecision(Constants.SIGFIGCONSTANT));
+        newLabel.style.transform = "translateY(50%)";
 
         document.getElementById(GRAPHCLASSES.yAxisLabels+id).appendChild(newLabel);
 
@@ -2084,6 +2089,7 @@ function makeDistributedLinesY(dataCounts, id) {
         const newLabel = document.createElement("p");
 
         newLabel.className = "variablePosition";
+        newLabel.style.transform = "translateY(50%)"
         newLabel.style.bottom = (i * Constants.CANVASSIDELENGTH / lines) + "px";
         newLabel.innerHTML = parseFloat((startValue + i*lineInterval).toPrecision(Constants.SIGFIGCONSTANT));
 
@@ -2136,23 +2142,36 @@ function makeLinesX(dataCounts, id, isData2=false, type="normal") {
     lineInterval = parseFloat(lineInterval.toPrecision(Constants.SIGFIGCONSTANT));
 
 
+    let fontSize = 0;
 
-    for (i = 0; i < lines; i++) {
+    try {
+
+        fontSize = Math.min(15,  15* 4/Math.sqrt(lineInterval.toString().length));
+    } catch {
+        fontSize = 15; 
+    }
+
+
+    for (i = 0; i <= lines; i++) {
         const newLabel = document.createElement("p");
 
         newLabel.className = "variablePosition";
         newLabel.style.left = (i * Constants.CANVASSIDELENGTH / 11) + "px";
+        newLabel.style.transform = "translateX(-50%)"
         newLabel.innerHTML = parseFloat((startValue + i*lineInterval).toPrecision(Constants.SIGFIGCONSTANT));
+        newLabel.style.fontSize = fontSize + "px";
 
         document.getElementById(GRAPHCLASSES.xAxisLabels+id).appendChild(newLabel);
 
-       
-        const newLine = document.createElement("div");
+        if (i != lines) {
+            const newLine = document.createElement("div");
+    
+            newLine.className = "graphLineX variablePosition";
+            newLine.style.left = (i * Constants.CANVASSIDELENGTH / 11) + "px";
+                
+            document.getElementById(GRAPHCLASSES.graphCanvas+id).appendChild(newLine);
 
-        newLine.className = "graphLineX variablePosition";
-        newLine.style.left = (i * Constants.CANVASSIDELENGTH / 11) + "px";
-            
-        document.getElementById(GRAPHCLASSES.graphCanvas+id).appendChild(newLine);
+        }
         
 
     }
@@ -2266,11 +2285,13 @@ function sigFigify(number) {
 
 //renderGraph("bar", "Department");
 
-renderGraph("boxPlot", "Department", "Income")
+renderGraph("boxPlot", "Department", "Approval of Congress")
 
-renderGraph("dotPlot", "Department", "Income")
+renderGraph("dotPlot", "Department", "Approval of Congress")
 
-//renderGraph("normalDistribution", "Income");
+//renderGraph("scatterplot", "Approval of Congress", "Income")
+
+//renderGraph("ogive", "Income", 10);
 
 
 

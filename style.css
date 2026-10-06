@@ -39,6 +39,7 @@ body {
     "spacer spacer xaxis";
     grid-gap: 5px;
     z-index: -1;
+    padding: 25px;
 }
 
 .graphTitle {
@@ -64,9 +65,10 @@ body {
     position: relative;
     grid-area: ylabels;
     height: 700px;
-    width: 100px;
+    width: 80px;
     align-items: right;
-    justify-content: center;
+    justify-content: flex-end;
+    padding-right: 20px;
     text-align: right;
 }
 
@@ -183,7 +185,7 @@ h2 {
 }
 
 h3 {
-    font-size: 22px
+    font-size: 25px
 }
 
 p {
