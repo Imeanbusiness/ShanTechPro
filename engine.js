@@ -206,7 +206,7 @@ let demoData = {
                 "Accounting",
                 "Management",
                 "Customer Support",
-                "Accounting",
+                "Engineering",
                 "Customer Support",
                 "Accounting",
                 "Customer Support",
@@ -279,6 +279,33 @@ let demoData = {
         "Single",
         "Single",
         "Single"
+    ],
+    "Age": [54,
+                        33,
+                        32,
+                        45,
+                        27,
+                        57,
+                        42,
+                        43,
+                        36,
+                        24,
+                        55,
+                        46,
+                        21,
+                        38,
+                        34,
+                        52,
+                        60,
+                        26,
+                        29,
+                        39,
+                        49,
+                        47,
+                        36,
+                        32,
+                        23,
+                        25
     ]
 }
 
@@ -1242,7 +1269,7 @@ function boxPlotGraph(data1, data2) {
 
     document.getElementById(GRAPHCLASSES.xAxisTitle+ "Text" +myId).innerHTML = data1;
 
-    document.getElementById(GRAPHCLASSES.yAxisTitle+ "Text" +myId).innerHTML = parentData.parentItem + " Count";
+    document.getElementById(GRAPHCLASSES.yAxisTitle+ "Text" +myId).innerHTML = data2;
 
     makeCustomLinesX(data1Names, myId);
 
@@ -2281,13 +2308,13 @@ function sigFigify(number) {
 
 //renderGraph("pie", "Department")
 
-//renderGraph("bar", "Department", "Relationship Status");
+//renderGraph("bar", "Department", "Department");
 
 //renderGraph("bar", "Department");
 
-renderGraph("boxPlot", "Department", "Approval of Congress")
+renderGraph("boxPlot", "Department", "Age")
 
-renderGraph("dotPlot", "Department", "Approval of Congress")
+renderGraph("normalDistribution", "Age")
 
 //renderGraph("scatterplot", "Approval of Congress", "Income")
 
