@@ -811,7 +811,19 @@ function ogiveGraph(data1, data2) {
 
     for (let i = 0; i < xTotalPoints; i++) {
         
-        if (i == 2) currentCount++; //the system always misses the min value.
+        if (i == 2) {
+
+            for (let j = 0; j < data1Names.length; j++) {
+
+                if (data1Names[j] == classNames[i-2]) currentCount+=data1Counts[j];
+
+                console.log(classNames[i-2])
+
+            }
+
+
+
+        } //the system always misses the min value.
 
         for (let j = 0; j < data1Names.length; j++) {
             try {
