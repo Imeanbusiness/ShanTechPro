@@ -33,7 +33,7 @@ body {
     height: 900px;
     width: 900px;
     grid-template:
-    "title title title"
+    "tSpacer tSpacer title"
     "yaxis ylabels graphCanvas"
     "spacer spacer xlabels"
     "spacer spacer xaxis";
