@@ -45,7 +45,7 @@ body {
 .graphTitle {
     grid-area: title;
     height: 65px;
-    width: 855px;
+    width: 700px;
     align-items: center;
     justify-content: center;
     text-align: center;
