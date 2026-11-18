@@ -4,19 +4,47 @@ let Constants = {
 
     //Modify constants based on your project!
 
-    REFERENCESIZE: 1920*1080, //1080p optimized
+    REFERENCESIZE: 1920*1080, //1080p optimized. Scheduled to remove.
 
     WINDOWRESIZEINTERVAL: 500, //Resize every 0.5 seconds
 
     CANVASSIDELENGTH: 700, //sidelength of graph canvas. Modify to your liking.
 
+    CANVASWIDTH: 1400, //sidelength of graph canvas. Modify to your liking.
+
+    CANVASHEIGHT: 800, //sidelength of graph canvas. Modify to your liking.
+
     BARSECTIONCONSTANT: 2, //Add 2 spacers on the side. DO NOT MODIFY!
 
-    SIGFIGCONSTANT: 4, // set sig figs as 4 by default. Modify to your liking.
+    SIGFIGCONSTANT: 3, // set sig figs as 4 by default. Modify to your liking.
 
     DISTRIBUTIONZVALUES: 4, // set Z values!
  
     AXISLINES: 11 // set axis lines. Some graphs will override this.
+}
+
+const GraphDefaults = {
+
+    SIDELENGTH: 700,
+
+    PARENTSIDELENGTH: 900,
+
+    GRAPHTITLEHEIGHT: 65,
+
+    AXISTITLEVARIABLESIZE: 40,
+
+    DEFAULTXLABELSHEIGHT: 50,
+
+    DEFAULTYLABELSWIDTH: 50,
+
+    PFONTSIZE: 16,
+
+    H1FONTSIZE: 60,
+
+    H2FONTSIZE: 35,
+
+    H3FONTSIZE: 25,
+
 }
 
 
@@ -58,7 +86,7 @@ const COLORCYCLE = [
   "blue",
   "crimson",
   "purple",
-  "gold",
+  "brown",
   "teal",
   "hotpink",
   "forestgreen",
@@ -98,12 +126,12 @@ function resizeWindow() {
 }
 
 let graphicsSettings = {
-    "DISTRIBUTIONLINES" : Constants.CANVASSIDELENGTH / 5
+    "DISTRIBUTIONLINES" : Constants.CANVASWIDTH / 5
 }
 
-setInterval(resizeWindow, Constants.WINDOWRESIZEINTERVAL);
+//setInterval(resizeWindow, Constants.WINDOWRESIZEINTERVAL);
 
-resizeWindow();
+//resizeWindow();
 
 
 function setGraphicsMode(mode) {
@@ -112,22 +140,22 @@ function setGraphicsMode(mode) {
 
         case "low":
 
-            graphicsSettings["DISTRIBUTIONLINES"] = Constants.CANVASSIDELENGTH / 20;
+            graphicsSettings["DISTRIBUTIONLINES"] = Constants.CANVASWIDTH / 20;
             break;
         
         case "medium":
 
-            graphicsSettings["DISTRIBUTIONLINES"] = Constants.CANVASSIDELENGTH / 5;
+            graphicsSettings["DISTRIBUTIONLINES"] = Constants.CANVASWIDTH / 5;
             break;
 
         case "high":
 
-            graphicsSettings["DISTRIBUTIONLINES"] = Constants.CANVASSIDELENGTH;
+            graphicsSettings["DISTRIBUTIONLINES"] = Constants.CANVASWIDTH;
             break;
 
         case "ultra":
 
-            graphicsSettings["DISTRIBUTIONLINES"] = Constants.CANVASSIDELENGTH * 5;
+            graphicsSettings["DISTRIBUTIONLINES"] = Constants.CANVASWIDTH * 5;
             break;
 
     }
@@ -306,7 +334,33 @@ let demoData = {
                         32,
                         23,
                         25
-    ]
+    ],
+    "Ranking": [1,
+        2,
+        3,
+        4,
+        5,
+        6, 
+        7, 
+        8, 
+        9, 
+        10, 
+        11, 
+        12, 
+        13, 
+        14, 
+        15, 
+        16, 
+        17, 
+        18, 
+        19, 
+        20, 
+        21, 
+        22, 
+        23, 
+        24, 
+        25, 
+        26]
 }
 
 let parentData = demoData;
@@ -333,7 +387,11 @@ function setTargetDiv(newTargetDiv) {
 
 
 
+function setSetting(settingName, settingValue) {
 
+    Constants[settingName] = settingValue;
+
+}
 
 
 
@@ -356,6 +414,12 @@ function makeGraph(xAlignment, yAlignment, id) {
     graphParent.className = "graph bordered";
     graphParent.id= GRAPHCLASSES.graphParent + id;
 
+    graphParent.style.height = Constants.CANVASHEIGHT + (Constants.CANVASHEIGHT / GraphDefaults.SIDELENGTH) * (GraphDefaults.PARENTSIDELENGTH - GraphDefaults.SIDELENGTH) + "px";
+
+    
+
+    graphParent.style.width = Constants.CANVASWIDTH + (Constants.CANVASWIDTH / GraphDefaults.SIDELENGTH) * (GraphDefaults.PARENTSIDELENGTH - GraphDefaults.SIDELENGTH) + "px";
+
     if (targetDiv == "body") document.body.appendChild(graphParent);
     else document.getElementById(targetDiv).appendChild(graphParent);
 
@@ -376,12 +440,41 @@ function makeGraph(xAlignment, yAlignment, id) {
             graphItem.style.justifyContent = xAlignment;
 
             graphItem.style.alignItems = yAlignment;
+
+            graphItem.style.height = Constants.CANVASHEIGHT + "px";
+
+            graphItem.style.width = Constants.CANVASWIDTH + "px";
             
         }
+
+        if (itemClass.includes("Labels")) {
+
+            if (itemClass.includes("xAxis")) {
+
+                graphItem.style.width = Constants.CANVASWIDTH + "px";
+
+                graphItem.style.height = GraphDefaults.DEFAULTXLABELSHEIGHT * ((Constants.CANVASWIDTH + Constants.CANVASHEIGHT) / (GraphDefaults.SIDELENGTH * 2)) + "px";
+
+            } else {
+
+                graphItem.style.height = Constants.CANVASHEIGHT + "px";
+
+                graphItem.style.width = (GraphDefaults.DEFAULTYLABELSWIDTH * ((Constants.CANVASWIDTH + Constants.CANVASHEIGHT) / (GraphDefaults.SIDELENGTH * 2))) + "px";
+
+                console.log((GraphDefaults.DEFAULTYLABELSWIDTH * (Constants.CANVASWIDTH / GraphDefaults.SIDELENGTH)))
+
+            }
+
+
+        }
+
+
 
         document.getElementById(GRAPHCLASSES.graphParent + id).appendChild(graphItem);
 
         //after addition conditionals
+
+
 
         if (itemClass.includes("AxisTitle")) {
 
@@ -389,17 +482,28 @@ function makeGraph(xAlignment, yAlignment, id) {
 
             label.id = itemClass+ "Text" + id;
 
+            
             document.getElementById(itemClass + id).appendChild(label);
-
+            
             if (itemClass.includes("xAxis")) {
+
+                document.getElementById(itemClass+ "Text" + id).style.fontSize = GraphDefaults.H3FONTSIZE * ((Constants.CANVASWIDTH + Constants.CANVASHEIGHT) / (GraphDefaults.SIDELENGTH * 2)) + "px";
+
+                document.getElementById(itemClass+ id).style.width = Constants.CANVASWIDTH + "px";
                 
                 document.getElementById(itemClass+ "Text" + id).innerHTML = "X Axis Title";
 
+
             } else {
+
+                document.getElementById(itemClass+ "Text" + id).style.fontSize = GraphDefaults.H3FONTSIZE * ((Constants.CANVASWIDTH + Constants.CANVASHEIGHT) / (GraphDefaults.SIDELENGTH * 2)) + "px";
+
+                document.getElementById(itemClass + id).style.height = Constants.CANVASHEIGHT + "px";
 
                 document.getElementById(itemClass+ "Text" + id).className = "rotated"
 
                 document.getElementById(itemClass+ "Text" + id).innerHTML = "Y Axis Title";
+
 
             }
 
@@ -410,11 +514,17 @@ function makeGraph(xAlignment, yAlignment, id) {
 
             const title = document.createElement("h2");
 
+            
+            document.getElementById(itemClass + id).style.width = Constants.CANVASWIDTH + "px";
+            
             title.id = itemClass+ "Text" + id;
-
+        
             document.getElementById(itemClass + id).appendChild(title);
-
+            
+            document.getElementById(itemClass+ "Text" + id).style.fontSize = GraphDefaults.H2FONTSIZE * ((Constants.CANVASWIDTH + Constants.CANVASHEIGHT) / (GraphDefaults.SIDELENGTH * 2)) + "px";
+            
             document.getElementById(itemClass+ "Text" + id).innerHTML = "Graph Title";
+
 
         }
 
@@ -422,6 +532,11 @@ function makeGraph(xAlignment, yAlignment, id) {
 
 }
 
+function destroyGraph(id) {
+
+    document.getElementById("graph"+id).remove(); //id is always No + graph number
+
+}
 
 
 
@@ -453,6 +568,12 @@ function renderGraph(type, data1, data2="null", data3="null") { //logic + render
             break;
         case "boxPlot":
             boxPlotGraph(data1, data2);
+            break;
+        case "line":
+            lineGraph(data1, data2);
+            break;
+        case "frequencyPolygon":
+            frequencyPolygonGraph(data1, data2);
             break;
         default:
             console.log("Invalid graph type!");
@@ -509,7 +630,7 @@ function barGraph(data1, data2) {
     } else {
 
         if (verifyData(parentData, data2) == false) {
-            //console.log("Non existent data!");
+            //console.log("Non existent data!"); 
             return;
         }
 
@@ -574,14 +695,16 @@ function barGraph(data1, data2) {
 
         makeGraph("center", "end", myId);
 
+        
         document.getElementById(GRAPHCLASSES.graphTitle+ "Text" +myId).innerHTML = graphName;  
-
+        
         document.getElementById(GRAPHCLASSES.yAxisTitle+ "Text" +myId).innerHTML = parentData.parentItem;
-
+        
         document.getElementById(GRAPHCLASSES.xAxisTitle+ "Text" +myId).innerHTML = data1;
-
+        console.log(document.getElementById("graphNo0").style.height);
+        
         makeLegends(data2Names, myId);
-
+        
         const graphDataDimensions = makeLinesY(data1Counts, myId, true);
 
         makeBars(myId, graphDataDimensions[0], graphDataDimensions[1], graphSections, data1Counts, data1Names, data2Counts, data2Names);
@@ -645,9 +768,9 @@ function scatterplotGraph(data1, data2, data3) {
         
         point.className = "graphPoint variablePosition";
 
-        point.style.left = Constants.CANVASSIDELENGTH * ((data2Names[i] - maxX[1]) / maxX[0]) + "px";
+        point.style.left = Constants.CANVASWIDTH * ((data2Names[i] - maxX[1]) / maxX[0]) + "px";
 
-        point.style.bottom = Constants.CANVASSIDELENGTH * ((data1Names[i] - maxY[1]) / maxY[0]) + "px";
+        point.style.bottom = Constants.CANVASHEIGHT * ((data1Names[i] - maxY[1]) / maxY[0]) + "px";
 
 
         if (data3 != "null") { 
@@ -707,6 +830,11 @@ function pieGraph(data1, data2) {
     
     pieChart.className = "pieChart";
 
+    const findDimensions = Math.min(Constants.CANVASHEIGHT, Constants.CANVASWIDTH);
+
+    pieChart.style.height = findDimensions + "px";
+    pieChart.style.width = findDimensions + "px";
+
     let dataAssignedColors = [];
     
     let currentDeg = 0; 
@@ -737,6 +865,8 @@ function pieGraph(data1, data2) {
 
     document.getElementById(GRAPHCLASSES.graphCanvas+myId).appendChild(pieChart);
 
+    makePieLabels(findDimensions, data1Names, data1Counts, myId);
+
     document.getElementById(GRAPHCLASSES.graphCanvas+myId).className = "graphCanvas";
 
     
@@ -745,7 +875,24 @@ function pieGraph(data1, data2) {
 
     document.getElementById(GRAPHCLASSES.xAxisTitle+ "Text" +myId).innerHTML = data1;
 
-    document.getElementById(GRAPHCLASSES.yAxisTitle+ "Text" +myId).innerHTML = parentData.parentItem;
+    document.getElementById(GRAPHCLASSES.yAxisTitle + myId).remove();
+
+    document.getElementById(GRAPHCLASSES.yAxisLabels + myId).remove();
+
+    document.getElementById(GRAPHCLASSES.graphSpacer + myId).remove();
+
+    document.getElementById("graph"+myId).style.gridTemplate = `
+    "title"
+    "graphCanvas"
+    "xlabels"
+    "xaxis"
+    `
+
+    document.getElementById("graph"+myId).style.justifyContent = "center";
+
+    console.log(document.getElementById("graph"+myId).style.gridTemplate)
+
+    //document.getElementById(GRAPHCLASSES.yAxisTitle+ "Text" +myId).innerHTML = parentData.parentItem;
 
     makeLegends(data1Names, myId);
 
@@ -811,25 +958,12 @@ function ogiveGraph(data1, data2) {
 
     for (let i = 0; i < xTotalPoints; i++) {
         
-        if (i == 2) {
-
-            for (let j = 0; j < data1Names.length; j++) {
-
-                if (data1Names[j] == classNames[i-2]) currentCount+=data1Counts[j];
-
-                console.log(classNames[i-2])
-
-            }
-
-
-
-        } //the system always misses the min value.
 
         for (let j = 0; j < data1Names.length; j++) {
             try {
 
 
-                if (data1Names[j] > classNames[i-2] && data1Names[j] <= classNames[i-1]) {
+                if (data1Names[j] >= classNames[i-2] && data1Names[j] < classNames[i-1]) {
                     currentCount+=data1Counts[j];
                     //console.log(data1Names[j]);
                 }
@@ -844,9 +978,9 @@ function ogiveGraph(data1, data2) {
 
         point.className = "variablePosition graphPoint";
 
-        const currentX = i/xTotalPoints * Constants.CANVASSIDELENGTH;
+        const currentX = i/xTotalPoints * Constants.CANVASWIDTH;
 
-        const currentY = (Constants.CANVASSIDELENGTH) * (currentCount / yMaxPoint);
+        const currentY = (Constants.CANVASHEIGHT) * (currentCount / yMaxPoint);
 
         point.style.left = currentX+"px";
 
@@ -883,9 +1017,11 @@ function ogiveGraph(data1, data2) {
         lastY = currentY;
 
         if (i == xTotalPoints - 1) { // last Item!
-            const finalX = (i+1)/xTotalPoints * Constants.CANVASSIDELENGTH;
+            currentCount += data1Counts[data1Names.indexOf(maxValue)];
 
-            const finalY = (Constants.CANVASSIDELENGTH) * (currentCount / yMaxPoint); 
+            const finalX = (i+1)/xTotalPoints * Constants.CANVASWIDTH;
+
+            const finalY = (Constants.CANVASHEIGHT) * (currentCount / yMaxPoint); 
 
             const newLine = document.createElement("div");
 
@@ -928,6 +1064,8 @@ function ogiveGraph(data1, data2) {
 }
 
 
+
+
 function normalDistributionGraph(data1) {
 
     const myId = "No" + graphRenderedTimes;
@@ -959,9 +1097,9 @@ function normalDistributionGraph(data1) {
 
     document.getElementById(GRAPHCLASSES.xAxisTitle+ "Text" +myId).innerHTML = data1;
 
-    document.getElementById(GRAPHCLASSES.yAxisTitle+ "Text" +myId).innerHTML = parentData.parentItem;
+    document.getElementById(GRAPHCLASSES.yAxisTitle+ "Text" +myId).innerHTML = parentData.parentItem + " Count";
 
-    const maxY = Math.round(0.4 * data1Names.length); //0.4, or 40% is normally the max value on the standard graph
+    const maxY = data1Names.length; //0.4, or 40% is normally the max value on the standard graph
 
     const paramY = [0, maxY];
 
@@ -994,15 +1132,15 @@ function normalDistributionGraph(data1) {
 
         const trueXValue = (xValue1+xValue2) / 2;
 
-        const yValue1 = (Math.E ** -( (1/2) * ((xValue1)) ** 2)) / (Math.sqrt(2*Math.PI)) * (maxY / trueMaxY) * Constants.CANVASSIDELENGTH;
+        const yValue1 = (Math.E ** -( (1/2) * ((xValue1)) ** 2)) / (Math.sqrt(2*Math.PI)) * (maxY / trueMaxY) * Constants.CANVASHEIGHT;
 
-        const yValue2 = (Math.E ** -( (1/2) * ((xValue2)) ** 2)) / (Math.sqrt(2*Math.PI)) * (maxY / trueMaxY) * Constants.CANVASSIDELENGTH;
+        const yValue2 = (Math.E ** -( (1/2) * ((xValue2)) ** 2)) / (Math.sqrt(2*Math.PI)) * (maxY / trueMaxY) * Constants.CANVASHEIGHT;
 
-        const trueYValue = (Math.E ** -( (1/2) * ((trueXValue)) ** 2)) / (Math.sqrt(2*Math.PI)) * (maxY / trueMaxY) * Constants.CANVASSIDELENGTH;
+        const trueYValue = (Math.E ** -( (1/2) * ((trueXValue)) ** 2)) / (Math.sqrt(2*Math.PI)) * (maxY / trueMaxY) * Constants.CANVASHEIGHT;
 
         const dy = yValue2 - yValue1;
         
-        const dx = Constants.CANVASSIDELENGTH / graphPointsCount;
+        const dx = Constants.CANVASWIDTH / graphPointsCount;
 
         line.className = "variablePosition graphableLine";
 
@@ -1020,7 +1158,7 @@ function normalDistributionGraph(data1) {
 
         line.style.transform = "translate(-50%, 50%) rotate("+rotationFactor+"deg)";
         
-        line.style.left = ((i + graphPointsCount / 2) / (graphPointsCount) ) * Constants.CANVASSIDELENGTH+"px";
+        line.style.left = ((i + graphPointsCount / 2) / (graphPointsCount) ) * Constants.CANVASWIDTH+"px";
 
         line.style.bottom = trueYValue+"px";
 
@@ -1057,7 +1195,7 @@ function histogramGraph(data1, data2) {
 
     dataSort(data1Names, data1Counts);
 
-    const maxValue = Math.max(...data1Names);
+    const maxValue = Math.max(...data1Names) + 1; //Makes sure the max value isn't on the boundary
 
     const minValue = Math.min(...data1Names);
 
@@ -1085,14 +1223,14 @@ function histogramGraph(data1, data2) {
 
         classCount.push(0)
 
-        if (i == 0) classCount[0] = 1;
+        //if (i == 0) classCount[0] = 1;
 
         for (let j = 0; j < parentData[data1].length; j++) {
             //console.log(data1Names[j])
 
             console.log(lowerLimit)
 
-            if (parentData[data1][j] > lowerLimit && parentData[data1][j] <= upperLimit) {
+            if (parentData[data1][j] >= lowerLimit && parentData[data1][j] < upperLimit) {
 
 
                 classCount[i]++;
@@ -1113,7 +1251,7 @@ function histogramGraph(data1, data2) {
 
     document.getElementById(GRAPHCLASSES.yAxisTitle+ "Text" +myId).innerHTML = parentData.parentItem;
 
-    const graphSections = calculateBarWidth(data2);
+    const graphSections = calculateHistogramBarWidth(data2);
 
     const graphDataDimensions = makeLinesY(classCount, myId, true);
 
@@ -1168,7 +1306,7 @@ function dotPlotGraph(data1, data2) {
 
     const linesX = data1Names.length + 1; //+1 because there is an extra line.
 
-    const intervalX = Constants.CANVASSIDELENGTH / linesX;
+    const intervalX = Constants.CANVASWIDTH / linesX;
     
     
 
@@ -1180,7 +1318,7 @@ function dotPlotGraph(data1, data2) {
 
         point.style.left = intervalX * (data1Names.indexOf(parentData[data1][i]) + 1 )+ "px";
 
-        point.style.bottom = Constants.CANVASSIDELENGTH * ((parentData[data2][i] - maxY[1]) / (maxY[0] - maxY[1])) + "px";
+        point.style.bottom = Constants.CANVASHEIGHT * ((parentData[data2][i] - maxY[1]) / (maxY[0] - maxY[1])) + "px";
 
         document.getElementById(GRAPHCLASSES.graphCanvas+myId).appendChild(point);
 
@@ -1291,7 +1429,7 @@ function boxPlotGraph(data1, data2) {
 
     console.log("sectionYAxisSize", sectionYAxisSize)
 
-    const graphSectionSize = (Constants.CANVASSIDELENGTH / (data1Names.length + 1))
+    const graphSectionSize = (Constants.CANVASWIDTH / (data1Names.length + 1))
 
     //console.log(graphSectionSize)
 
@@ -1317,9 +1455,9 @@ function boxPlotGraph(data1, data2) {
 
         marginDiv.style.left = barLeft + "px";
 
-        marginDiv.style.bottom = ((relativeMinValue - maxMinY[1]) / sectionYAxisSize) * Constants.CANVASSIDELENGTH + "px";
+        marginDiv.style.bottom = ((relativeMinValue - maxMinY[1]) / sectionYAxisSize) * Constants.CANVASHEIGHT + "px";
 
-        marginDiv.style.height = ((relativeMaxValue - relativeMinValue) / sectionYAxisSize) * Constants.CANVASSIDELENGTH + "px";
+        marginDiv.style.height = ((relativeMaxValue - relativeMinValue) / sectionYAxisSize) * Constants.CANVASHEIGHT + "px";
 
         marginDiv.style.width = barWidth + "px"
 
@@ -1333,7 +1471,7 @@ function boxPlotGraph(data1, data2) {
 
         marginLine.style.width = "1px";
 
-        marginLine.style.height = ((relativeMaxValue - relativeMinValue) / sectionYAxisSize) * Constants.CANVASSIDELENGTH + "px";
+        marginLine.style.height = ((relativeMaxValue - relativeMinValue) / sectionYAxisSize) * Constants.CANVASHEIGHT + "px";
 
         marginLine.style.backgroundColor = "black";
 
@@ -1381,9 +1519,9 @@ function boxPlotGraph(data1, data2) {
 
         barDiv.className = "variablePosition"
 
-        barDiv.style.bottom = ((quartile1Value - maxMinY[1]) / (sectionYAxisSize)) * Constants.CANVASSIDELENGTH + "px";
+        barDiv.style.bottom = ((quartile1Value - maxMinY[1]) / (sectionYAxisSize)) * Constants.CANVASHEIGHT + "px";
 
-        barDiv.style.height = ((quartile3Value - quartile1Value) / sectionYAxisSize) * Constants.CANVASSIDELENGTH + "px";
+        barDiv.style.height = ((quartile3Value - quartile1Value) / sectionYAxisSize) * Constants.CANVASHEIGHT + "px";
 
         barDiv.style.width = barWidth + "px"
 
@@ -1415,7 +1553,7 @@ function boxPlotGraph(data1, data2) {
 
         medianDiv.style.zIndex = "2";
         
-        medianDiv.style.bottom = ((data1Medians[i] - maxMinY[1]) / sectionYAxisSize) * Constants.CANVASSIDELENGTH + "px";
+        medianDiv.style.bottom = ((data1Medians[i] - maxMinY[1]) / sectionYAxisSize) * Constants.CANVASHEIGHT + "px";
 
         document.getElementById(GRAPHCLASSES.graphCanvas+myId).appendChild(medianDiv);
 
@@ -1428,6 +1566,356 @@ function boxPlotGraph(data1, data2) {
     
     
 }
+
+
+function lineGraph(data1, data2) {
+
+    const myId = "No" + graphRenderedTimes;
+
+    graphRenderedTimes++;
+
+    
+    if (!verifyData(parentData, data1) || !verifyInt(parentData[data1])) return;
+    
+    console.log("hi")
+    
+    const graphName = parentData.parentItem + " Count vs " + data1;
+
+    let maxX = 0;
+
+    let maxY = 0;
+
+    let data1Names;
+    let data1Counts;
+
+    if (data2 == "null") {
+
+        data1Names = [];
+        data1Counts = [];
+    
+        countData(data1, data1Names, data1Counts);
+    
+    } else {
+
+        if (!verifyData(parentData, data2) || !verifyInt(parentData[data2])) return;
+
+        if (hasDuplicates(parentData[data1])) return;
+
+        data1Names = [];
+        data1Counts = [];
+        dummyArray = [];
+    
+        data1Names = [...parentData[data1]];
+
+        data1Counts = [...parentData[data2]];
+
+
+    }
+
+        dataSort(data1Names, data1Counts);
+    
+        makeGraph("start", "end", myId);
+    
+
+        document.getElementById(GRAPHCLASSES.graphTitle+ "Text" +myId).innerHTML = graphName;
+
+        document.getElementById(GRAPHCLASSES.xAxisTitle+ "Text" +myId).innerHTML = data1;
+
+        document.getElementById(GRAPHCLASSES.yAxisTitle+ "Text" +myId).innerHTML = parentData.parentItem + " Count";
+
+        if (data2!="null") document.getElementById(GRAPHCLASSES.yAxisTitle+ "Text" +myId).innerHTML = data2;
+    
+        maxY = makeLinesY(data1Counts, myId, false, "scatter");
+    
+        maxX = makeLinesX(data1Names, myId, false, "lineGraph");
+
+    for (let i = 0; i < data1Names.length - 1; i++) { // -1 because there is an extra point added if not
+
+        const point = document.createElement("div");
+
+        point.className = "variablePosition graphPoint";
+
+        const currentX = ((data1Names[i] - maxX[1])/(maxX[0])) * Constants.CANVASWIDTH;
+
+        const currentY = ((data1Counts[i] - maxY[1])/(maxY[0])) * Constants.CANVASHEIGHT;
+
+        point.style.left = currentX+"px";
+
+        point.style.bottom = currentY+"px";
+
+        document.getElementById(GRAPHCLASSES.graphCanvas+myId).appendChild(point);
+
+        if (i != 0) {
+
+            const line = document.createElement("div");
+
+            line.className = "variablePosition graphableLine";
+
+            line.style.left = ((lastX+currentX) / 2) +"px"
+
+            line.style.bottom = ((lastY+currentY) / 2) +"px"
+
+            let dx = (currentX - lastX);
+
+            let dy = (currentY - lastY);
+
+            line.style.width = Math.sqrt(dx*dx + dy*dy) + "px";
+
+            const rotationFactor = -Math.atan((dy) / (dx)) * (180 / Math.PI);
+
+            line.style.transform = "translate(-50%, 50%) rotate("+rotationFactor+"deg)";
+
+            document.getElementById(GRAPHCLASSES.graphCanvas+myId).appendChild(line);
+
+        }
+
+        lastX = currentX;
+
+        lastY = currentY;
+
+        if (i == data1Names.length- 2) { // last Item!
+            const finalX = ((data1Names[i+1] - maxX[1])/(maxX[0])) * Constants.CANVASWIDTH;
+
+            const finalY = ((data1Counts[i+1] - maxY[1])/(maxY[0])) * Constants.CANVASHEIGHT; 
+
+            const newLine = document.createElement("div");
+
+            newLine.className = "variablePosition graphableLine";
+
+            newLine.style.left = ((lastX+finalX) / 2) +"px"
+
+            newLine.style.bottom = ((lastY+finalY) / 2) +"px"
+
+            dx = (finalX - lastX);
+
+            dy = (finalY - lastY);
+
+            newLine.style.width = Math.sqrt(dx*dx + dy*dy) + "px";
+
+            //console.log(lastX, lastY)
+
+            //console.log(dx, dy);
+
+            const rotationFactor = -Math.atan((dy) / (dx)) * (180 / Math.PI);
+
+            newLine.style.transform = "translate(-50%, 50%) rotate("+rotationFactor+"deg)";
+
+            document.getElementById(GRAPHCLASSES.graphCanvas+myId).appendChild(newLine);
+
+            const finalPoint = document.createElement("div");
+
+            finalPoint.className = "variablePosition graphPoint";
+
+            finalPoint.style.left = finalX+"px";
+
+            finalPoint.style.bottom = finalY+"px";
+
+            document.getElementById(GRAPHCLASSES.graphCanvas+myId).appendChild(finalPoint);
+        }
+
+
+
+    
+
+
+    }
+
+
+
+
+
+
+
+
+
+}
+
+
+
+
+function frequencyPolygonGraph(data1, data2) {
+
+    //in this case, data2 will represent how many classes we have. So, this function will have a unique Y-Axis Line Rendering function
+
+    const myId = "No" + graphRenderedTimes;
+
+    
+    graphRenderedTimes++;
+    
+    if (data2=="null" || !Number.isInteger(data2) || data2 < 1 || !verifyData(parentData, data1)) return;
+    
+    data1Counts = [];
+    data1Names = [];
+    
+    countData(data1, data1Names, data1Counts);
+    
+    if (verifyInt(data1Names) == false) return;
+    
+    const graphName = parentData.parentItem + " Count vs " + data1;
+
+    const dataSum = sumData(data1Counts);
+
+    dataSort(data1Names, data1Counts);
+
+    const maxValue = Math.max(...data1Names);
+
+    const minValue = Math.min(...data1Names);
+
+    const classWidth = (maxValue - minValue) / data2;
+
+    let classNames = [];
+
+    for (let i = 0; i < data2+1; i++) { //+1 because we want it to end at the max value.
+
+        classNames.push(minValue + (i * classWidth));
+
+    }
+
+    const interval = Math.round(classNames[1] - classNames[0], 0);
+
+    makeGraph("end", "end", myId);
+
+    document.getElementById(GRAPHCLASSES.graphTitle+ "Text" +myId).innerHTML = graphName;
+
+    document.getElementById(GRAPHCLASSES.xAxisTitle+ "Text" +myId).innerHTML = data1;
+
+    document.getElementById(GRAPHCLASSES.yAxisTitle+ "Text" +myId).innerHTML = parentData.parentItem;
+
+    const yMaxPoint = frequencyPolygonLines(classNames, data1Names, data1Counts, myId);
+
+    const xTotalPoints = data2+2;
+
+    let currentCount = 0;
+
+    let lastX = 0;
+
+    let lastY = 0;
+
+    for (let i = 0; i < xTotalPoints; i++) {
+
+        currentCount = 0; //the system always misses the min value.
+
+        for (let j = 0; j < data1Names.length; j++) {
+            try {
+
+
+                if (data1Names[j] >= classNames[i-2] && data1Names[j] < classNames[i-1]) {
+                    currentCount+=data1Counts[j];
+                    console.log(data1Names[j]);
+                }
+
+            } catch {
+
+            }
+
+        }
+
+        const point = document.createElement("div");
+
+        point.className = "variablePosition graphPoint";
+
+        const currentX = i/xTotalPoints * Constants.CANVASWIDTH;
+
+        const currentY = (Constants.CANVASHEIGHT) * (currentCount / yMaxPoint);
+
+        point.style.left = currentX+"px";
+
+        point.style.bottom = currentY+"px";
+
+        document.getElementById(GRAPHCLASSES.graphCanvas+myId).appendChild(point);
+
+        if (i != 0) {
+
+            const line = document.createElement("div");
+
+            line.className = "variablePosition graphableLine";
+
+            line.style.left = ((lastX+currentX) / 2) +"px"
+
+            line.style.bottom = ((lastY+currentY) / 2) +"px"
+
+            let dx = (currentX - lastX);
+
+            let dy = (currentY - lastY);
+
+            line.style.width = Math.sqrt(dx*dx + dy*dy) + "px";
+
+            const rotationFactor = -Math.atan((dy) / (dx)) * (180 / Math.PI);
+
+            line.style.transform = "translate(-50%, 50%) rotate("+rotationFactor+"deg)";
+
+            document.getElementById(GRAPHCLASSES.graphCanvas+myId).appendChild(line);
+
+        }
+
+        lastX = currentX;
+
+        lastY = currentY;
+
+        if (i == xTotalPoints - 1) { // last Item!
+            currentCount = data1Counts[data1Names.indexOf(maxValue)];
+
+            const finalX = (i+1)/xTotalPoints * Constants.CANVASWIDTH;
+
+            const finalY = (Constants.CANVASHEIGHT) * (currentCount / yMaxPoint); 
+
+            const newLine = document.createElement("div");
+
+            newLine.className = "variablePosition graphableLine";
+
+            newLine.style.left = ((lastX+finalX) / 2) +"px"
+
+            newLine.style.bottom = ((lastY+finalY) / 2) +"px"
+
+            dx = (finalX - lastX);
+
+            dy = (finalY - lastY);
+
+            newLine.style.width = Math.sqrt(dx*dx + dy*dy) + "px";
+
+            //console.log(lastX, lastY)
+
+            //console.log(dx, dy);
+
+            const rotationFactor = -Math.atan((dy) / (dx)) * (180 / Math.PI);
+
+            newLine.style.transform = "translate(-50%, 50%) rotate("+rotationFactor+"deg)";
+
+            document.getElementById(GRAPHCLASSES.graphCanvas+myId).appendChild(newLine);
+
+            const finalPoint = document.createElement("div");
+
+            finalPoint.className = "variablePosition graphPoint";
+
+            finalPoint.style.left = finalX+"px";
+
+            finalPoint.style.bottom = finalY+"px";
+
+            document.getElementById(GRAPHCLASSES.graphCanvas+myId).appendChild(finalPoint);
+        }
+
+    }
+
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -1485,19 +1973,19 @@ function makeLegends(dataNames, id) {
     legend.innerHTML = legendText;
     legend.style.color = "white";
     
-    legend.style.fontSize = Math.min(15, 150 / ((dataNames.length - 4)))+"px";
+    legend.style.fontSize = (Math.min(GraphDefaults.PFONTSIZE, GraphDefaults.PFONTSIZE * 12 / (Math.max(1, (dataNames.length - 4)))) * ((Constants.CANVASWIDTH + Constants.CANVASHEIGHT) / (GraphDefaults.SIDELENGTH * 2)))+"px";
+
+    console.log(Math.min(GraphDefaults.PFONTSIZE, GraphDefaults.PFONTSIZE * 12 / ((dataNames.length / 4))) * ((Constants.CANVASWIDTH + Constants.CANVASHEIGHT) / (GraphDefaults.SIDELENGTH * 2)))
 
     document.getElementById(GRAPHCLASSES.xAxisTitle+id).style.display= "grid";
-    document.getElementById(GRAPHCLASSES.xAxisTitle+id).style.gridTemplateColumns = "700px";
+    document.getElementById(GRAPHCLASSES.xAxisTitle+id).style.gridTemplateColumns = Constants.CANVASWIDTH + "px";
 
-    document.getElementById(GRAPHCLASSES.xAxisTitle+id).style.height = "70px";
-    document.getElementById(GRAPHCLASSES.graphParent+id).style.height = "900px";
     document.getElementById(GRAPHCLASSES.xAxisTitle+id).appendChild(legend);
 }
 
 function calculateBarWidth(count) {
     let trueCount = count+( (count+1)*0.5 /* add space between bars */ ) +Constants.BARSECTIONCONSTANT * 0.5;
-    let section = Constants.CANVASSIDELENGTH / trueCount;
+    let section = Constants.CANVASWIDTH / trueCount;
 
     graphSections = [section/2];
 
@@ -1507,6 +1995,22 @@ function calculateBarWidth(count) {
     }
 
     graphSections.push(section/2);
+    graphSections.push(section/2); //Always add spacer at end
+
+    return graphSections;
+
+}
+
+function calculateHistogramBarWidth(count) {
+    let trueCount = count +Constants.BARSECTIONCONSTANT * 0.5;
+    let section = Constants.CANVASWIDTH / trueCount;
+
+    graphSections = [section/2];
+
+    for (let i = 0; i < count; i++) {
+        graphSections.push(section);
+    }
+
     graphSections.push(section/2); //Always add spacer at end
 
     return graphSections;
@@ -1524,7 +2028,7 @@ function makeBars(id, range, startingValue, graphSections, graphData1, graphData
         spacer.className = "variablePosition"
 
         spacer.style.width = width+"px";
-        spacer.style.height = Constants.CANVASSIDELENGTH + "px"
+        spacer.style.height = Constants.CANVASHEIGHT + "px"
         spacer.style.left = left+"px";
 
         document.getElementById(GRAPHCLASSES.graphCanvas+canvasID).appendChild(spacer);
@@ -1537,7 +2041,7 @@ function makeBars(id, range, startingValue, graphSections, graphData1, graphData
         bar.className = "variablePosition"
 
         bar.style.width = width+"px";
-        bar.style.height = Constants.CANVASSIDELENGTH * ((data - dataStartingValue)/ dataRange) + "px"
+        bar.style.height = Constants.CANVASHEIGHT * ((data - dataStartingValue)/ dataRange) + "px"
         //console.log((data - dataStartingValue)/ dataRange);
         bar.style.left = left+"px";
         bar.style.backgroundColor = color;
@@ -1587,7 +2091,7 @@ function makeBars(id, range, startingValue, graphSections, graphData1, graphData
 
                     makeBarsData(sectionSize, leftValue, id, item2, range, startingValue, COLORCYCLE[colorCycle], bottomValue);
 
-                    bottomValue += Constants.CANVASSIDELENGTH * ((item2)/ range);
+                    bottomValue += Constants.CANVASHEIGHT * ((item2)/ range);
 
                     colorCycle = colorCycleCheck(colorCycle);
 
@@ -1618,7 +2122,7 @@ function makeBars(id, range, startingValue, graphSections, graphData1, graphData
             const label = document.createElement("p");
 
             label.innerHTML = graphData1Names[dataID];
-            label.style.fontSize = Math.min(15, 150 / ((graphSections.length - 4)/2.2))+"px";
+            label.style.fontSize = (Math.min(GraphDefaults.PFONTSIZE, 150 / ((graphSections.length - 4)/2.2)) * ((Constants.CANVASWIDTH + Constants.CANVASHEIGHT) / (GraphDefaults.SIDELENGTH * 2)))+"px";
             
             document.getElementById("xAxisLabel"+id+"Bar"+dataID).appendChild(label);
 
@@ -1679,14 +2183,25 @@ function normalDistributionLines(paramY, paramX,  id, xAxisLines) {
 
     let lineInterval = Math.round(((maxValue - startValueY)/ 6), 1);
 
+    let fontSize = 0;
+
+    try {
+
+        fontSize = Math.min(GraphDefaults.PFONTSIZE,  GraphDefaults.PFONTSIZE* 4/Math.sqrt(lineInterval.toString().length)) * ((Constants.CANVASWIDTH + Constants.CANVASHEIGHT) / (GraphDefaults.SIDELENGTH * 2));
+    } catch {
+        fontSize = GraphDefaults.PFONTSIZE * ((Constants.CANVASWIDTH + Constants.CANVASHEIGHT) / (GraphDefaults.SIDELENGTH * 2)); 
+    }
+
+
     if (lineInterval < 1) lineInterval = 1;
 
     for (i = 0; i < linesY; i++) {
         const newLabel = document.createElement("p");
 
         newLabel.className = "variablePosition";
-        newLabel.style.bottom = (i * Constants.CANVASSIDELENGTH / linesY) + "px";
+        newLabel.style.bottom = (i * Constants.CANVASHEIGHT / linesY) + "px";
         newLabel.innerHTML = (startValueY + i*lineInterval);
+        newLabel.style.fontSize = fontSize  + "px";
 
         document.getElementById(GRAPHCLASSES.yAxisLabels+id).appendChild(newLabel);
 
@@ -1694,7 +2209,8 @@ function normalDistributionLines(paramY, paramX,  id, xAxisLines) {
         const newLine = document.createElement("div");
 
         newLine.className = "graphLineY variablePosition";
-        newLine.style.bottom = (i * Constants.CANVASSIDELENGTH / linesY) + "px";
+        newLine.style.width = Constants.CANVASWIDTH + "px";
+        newLine.style.bottom = (i * Constants.CANVASHEIGHT / linesY) + "px";
         newLine.style.backgroundColor = "#dddddd"
             
         document.getElementById(GRAPHCLASSES.graphCanvas+id).appendChild(newLine);
@@ -1713,19 +2229,17 @@ function normalDistributionLines(paramY, paramX,  id, xAxisLines) {
     //console.log(startValue);
 
 
-    const interval = (((maxValue - startValue) / linesX).toFixed(2));
+    const interval = sigFigify(((maxValue - startValue) / linesX));
 
     console.log(interval);
 
     //if (minValue > 0 && startValue <0) startValue = 0;
-    
-    let fontSize = 0;
 
     try {
 
-        fontSize = Math.min(15,  15* 4/Math.sqrt(interval.toString().length));
+        fontSize = Math.min(GraphDefaults.PFONTSIZE,  GraphDefaults.PFONTSIZE* 4/Math.sqrt(interval.toString().length)) * ((Constants.CANVASWIDTH + Constants.CANVASHEIGHT) / (GraphDefaults.SIDELENGTH * 2));
     } catch {
-        fontSize = 15; 
+        fontSize = GraphDefaults.PFONTSIZE * ((Constants.CANVASWIDTH + Constants.CANVASHEIGHT) / (GraphDefaults.SIDELENGTH * 2)); 
     }
  
 
@@ -1737,7 +2251,7 @@ function normalDistributionLines(paramY, paramX,  id, xAxisLines) {
         const newLabel = document.createElement("p");
 
         newLabel.className = "variablePosition";
-        newLabel.style.left = (i * Constants.CANVASSIDELENGTH / linesX) + "px";
+        newLabel.style.left = (i * Constants.CANVASWIDTH / linesX) + "px";
         newLabel.innerHTML = sigFigify((startValue + (i * interval)));
         newLabel.style.transform = "translateX(-50%)"
 
@@ -1749,7 +2263,8 @@ function normalDistributionLines(paramY, paramX,  id, xAxisLines) {
             const newLine = document.createElement("div");
     
             newLine.className = "graphLineX variablePosition";
-            newLine.style.left = (i * Constants.CANVASSIDELENGTH / linesX) + "px";
+            newLine.style.height = Constants.CANVASHEIGHT + "px";
+            newLine.style.left = (i * Constants.CANVASWIDTH / linesX) + "px";
             if (i!=0) newLine.style.backgroundColor = "black";
                 
             document.getElementById(GRAPHCLASSES.graphCanvas+id).appendChild(newLine);
@@ -1762,7 +2277,7 @@ function normalDistributionLines(paramY, paramX,  id, xAxisLines) {
     return [startValue, maxValue, (lineInterval * linesY)];
 
 
-} 
+}
 
 
 
@@ -1821,9 +2336,10 @@ function ogiveLines(classCount, itemCount,  id) {
         const newLabel = document.createElement("p");
 
         newLabel.className = "variablePosition";
-        newLabel.style.bottom = (i * Constants.CANVASSIDELENGTH / linesY) + "px";
+        newLabel.style.bottom = (i * Constants.CANVASHEIGHT / linesY) + "px";
         newLabel.innerHTML = (startValue + i*lineInterval);
         newLabel.style.transform = "translateY(50%)";
+        newLabel.style.fontSize = GraphDefaults.PFONTSIZE * ((Constants.CANVASWIDTH + Constants.CANVASHEIGHT) / (GraphDefaults.SIDELENGTH * 2)) + "px";
 
         document.getElementById(GRAPHCLASSES.yAxisLabels+id).appendChild(newLabel);
 
@@ -1831,7 +2347,8 @@ function ogiveLines(classCount, itemCount,  id) {
         const newLine = document.createElement("div");
 
         newLine.className = "graphLineY variablePosition";
-        newLine.style.bottom = (i * Constants.CANVASSIDELENGTH / linesY) + "px";
+        newLine.style.width = Constants.CANVASWIDTH +"px";
+        newLine.style.bottom = (i * Constants.CANVASHEIGHT / linesY) + "px";
             
         document.getElementById(GRAPHCLASSES.graphCanvas+id).appendChild(newLine);
 
@@ -1850,7 +2367,7 @@ function ogiveLines(classCount, itemCount,  id) {
     //console.log(startValue);
 
 
-    const interval = parseFloat((classCount[1] - classCount[0]).toPrecision(Constants.SIGFIGCONSTANT));
+    const interval = sigFigify((classCount[1] - classCount[0]));
     
     startValue = minValue - interval;
 
@@ -1860,16 +2377,16 @@ function ogiveLines(classCount, itemCount,  id) {
 
     try {
 
-        fontSize = Math.min(15,  15* 4/Math.sqrt(interval.toString().length));
+        fontSize = Math.min(GraphDefaults.PFONTSIZE,  GraphDefaults.PFONTSIZE * 10 / (classCount.length)) * ((Constants.CANVASWIDTH + Constants.CANVASHEIGHT) / (GraphDefaults.SIDELENGTH * 2));
     } catch {
-        fontSize = 15; 
+        fontSize = GraphDefaults.PFONTSIZE * ((Constants.CANVASWIDTH + Constants.CANVASHEIGHT) / (GraphDefaults.SIDELENGTH * 2)); 
     }
 
     for (i = 0; i <= linesX; i++) {
         const newLabel = document.createElement("p");
 
         newLabel.className = "variablePosition";
-        newLabel.style.left = (i * Constants.CANVASSIDELENGTH / linesX) + "px";
+        newLabel.style.left = (i * Constants.CANVASWIDTH / linesX) + "px";
         newLabel.innerHTML = sigFigify((minValue + (i-1) *interval));
         newLabel.style.fontSize = fontSize+"px";
         newLabel.style.transform = "translateX(-50%)";
@@ -1882,7 +2399,8 @@ function ogiveLines(classCount, itemCount,  id) {
             const newLine = document.createElement("div");
     
             newLine.className = "graphLineX variablePosition";
-            newLine.style.left = (i * Constants.CANVASSIDELENGTH / linesX) + "px";
+            newLine.style.height = Constants.CANVASHEIGHT + "px";
+            newLine.style.left = (i * Constants.CANVASWIDTH / linesX) + "px";
                 
             document.getElementById(GRAPHCLASSES.graphCanvas+id).appendChild(newLine);
 
@@ -1895,6 +2413,217 @@ function ogiveLines(classCount, itemCount,  id) {
 
 
 } 
+
+
+function frequencyPolygonLines(classCount, itemNames, itemCounts,  id) {
+
+
+
+    //xAxis first. Use classCount.length to determine the number of lines.
+
+    const linesX = classCount.length+1;
+
+    let startValue  = 0;
+    let maxValue = Math.max(...classCount);
+    let minValue = Math.min(...classCount);
+
+    //console.log(startValue);
+
+
+    const interval = parseFloat((classCount[1] - classCount[0]).toPrecision(Constants.SIGFIGCONSTANT));
+    
+    startValue = minValue - interval;
+
+    if (minValue > 0 && startValue <0) startValue = 0;
+
+    let fontSize = 0;
+
+    try {
+
+        fontSize = Math.min(GraphDefaults.PFONTSIZE,  GraphDefaults.PFONTSIZE * 10 / (classCount.length)) * ((Constants.CANVASWIDTH + Constants.CANVASHEIGHT) / (GraphDefaults.SIDELENGTH * 2));
+    } catch {
+        fontSize = GraphDefaults.PFONTSIZE * ((Constants.CANVASWIDTH + Constants.CANVASHEIGHT) / (GraphDefaults.SIDELENGTH * 2)); 
+    }
+
+    for (i = 0; i <= linesX; i++) {
+        const newLabel = document.createElement("p");
+
+        newLabel.className = "variablePosition";
+        newLabel.style.left = (i * Constants.CANVASWIDTH / linesX) + "px";
+        newLabel.innerHTML = sigFigify((minValue + (i-1) *interval));
+        newLabel.style.fontSize = fontSize+"px";
+        newLabel.style.transform = "translateX(-50%)";
+
+        if (i==0) newLabel.innerHTML = (startValue);
+
+        document.getElementById(GRAPHCLASSES.xAxisLabels+id).appendChild(newLabel);
+
+        if (i != linesX) {
+            const newLine = document.createElement("div");
+    
+            newLine.className = "graphLineX variablePosition";
+             newLine.style.height = Constants.CANVASHEIGHT + "px";
+            newLine.style.left = (i * Constants.CANVASWIDTH / linesX) + "px";
+                
+            document.getElementById(GRAPHCLASSES.graphCanvas+id).appendChild(newLine);
+
+        }
+        
+
+    }
+
+
+    //yAxis second!
+
+    const linesY = 11;
+
+    startValue  = 0;
+    maxValue = -1;
+
+    //Calculate the proper max!
+
+    for (let i = 0; i < (classCount.length - 2); i++) {
+
+        let testMaxValue = 0
+
+        for (let j = 0; j < itemNames.length; j++) {
+    
+            if (itemNames[j] >= sigFigify((minValue + (i-2) *interval)) &&  itemNames[j] < sigFigify((minValue + (i-1) *interval))) {
+
+                testMaxValue += itemCounts[j];
+
+            }
+            
+        }
+
+        maxValue = Math.max(maxValue, testMaxValue);
+
+    }
+    
+    minValue = 0;
+
+
+    if (maxValue == 0) {
+        for (let i = 0; i < itemCounts.length; i++) {
+
+            maxValue += itemCounts[i];
+
+        }
+    }
+
+    
+    //console.log(startValue);
+
+    const lineInterval = Math.ceil((maxValue - startValue)/ 9);
+
+
+
+    for (i = 0; i < linesY; i++) {
+        const newLabel = document.createElement("p");
+
+        newLabel.className = "variablePosition";
+        newLabel.style.bottom = (i * Constants.CANVASHEIGHT / linesY) + "px";
+        newLabel.innerHTML = (startValue + i*lineInterval);
+        newLabel.style.transform = "translateY(50%)";
+        newLabel.style.fontSize = GraphDefaults.PFONTSIZE * ((Constants.CANVASWIDTH + Constants.CANVASHEIGHT) / (GraphDefaults.SIDELENGTH * 2)) + "px";
+
+        document.getElementById(GRAPHCLASSES.yAxisLabels+id).appendChild(newLabel);
+
+       
+        const newLine = document.createElement("div");
+
+        newLine.className = "graphLineY variablePosition";
+        newLine.style.width = Constants.CANVASWIDTH +"px";
+        newLine.style.bottom = (i * Constants.CANVASHEIGHT / linesY) + "px";
+            
+        document.getElementById(GRAPHCLASSES.graphCanvas+id).appendChild(newLine);
+
+    }
+
+    return (lineInterval * linesY);
+
+
+} 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+//#########################################################
+
+
+
+
+
+//PIE GRAPH SUBFUNCTIONS
+
+
+
+
+
+//#########################################################
+
+
+
+
+
+
+
+
+function makePieLabels(pieHeight, data1Names, data1Counts, id) {
+
+    const labelsRadius = (pieHeight / 2) * 0.9 // labels are inside the pie graph. 
+
+    const countTotal = sumData(data1Counts);
+
+    let currentSum = 0;
+
+    let maxSize = 1;
+
+    for (let i = 0; i < data1Counts.length; i++) {
+
+        maxSize = Math.max((data1Counts[i]).toString().length, maxSize);
+
+    }
+
+    for (let i = 0; i < data1Names.length; i++) {
+
+        const label = document.createElement("p");
+
+        label.className = "variablePosition";
+
+        const angleRadiansPosition = (((data1Counts[i] / 2) + currentSum) / countTotal) * 2 * Math.PI;
+
+        label.style.bottom = labelsRadius * Math.cos(angleRadiansPosition) + (Constants.CANVASHEIGHT / 2) + "px"; //polar conversion. Add canvas dimensions because 0, 0 is in bottom left corner, not center.
+
+        label.style.left = labelsRadius * Math.sin(angleRadiansPosition) + (Constants.CANVASWIDTH / 2) + "px";
+
+        label.style.color = "white";
+
+        label.style.fontSize = Math.min(GraphDefaults.PFONTSIZE * 1.2, (GraphDefaults.PFONTSIZE * 6) / maxSize) * ((Constants.CANVASWIDTH + Constants.CANVASHEIGHT) / (GraphDefaults.SIDELENGTH * 2)) + "px"//slightly bigger in pie.
+
+        label.innerHTML = data1Counts[i];
+
+        document.getElementById(GRAPHCLASSES.graphCanvas + id).appendChild(label);
+
+        currentSum += data1Counts[i];
+
+
+    }
+
+
+
+
+}
 
 
 
@@ -2022,6 +2751,25 @@ function verifyData(dataParent, dataHeader) {
     return false;
 }
 
+function hasDuplicates(dataArray) {
+
+    let dummyArray = [];
+    let duped = false;
+
+    for (let i = 0; i < dataArray.length; i++) {
+
+        if (dummyArray.includes(dataArray[i])) {
+            duped = true;
+        } else {
+            dummyArray.push(dataArray[i]);
+        }
+
+    }
+
+    return duped;
+
+
+}
 
 function countData(dataHeader, dataNames, dataCounts) {
     for (let i = 0; i<parentData[dataHeader].length; i++) {
@@ -2076,9 +2824,10 @@ function makeLinesY(dataCounts, id, isData2=false, type="normal") {
         const newLabel = document.createElement("p");
 
         newLabel.className = "variablePosition";
-        newLabel.style.bottom = (i * Constants.CANVASSIDELENGTH / lines) + "px";
+        newLabel.style.bottom = (i * Constants.CANVASHEIGHT / lines) + "px";
         newLabel.innerHTML = parseFloat((startValue + i*lineInterval).toPrecision(Constants.SIGFIGCONSTANT));
         newLabel.style.transform = "translateY(50%)";
+        newLabel.style.fontSize = GraphDefaults.PFONTSIZE * ((Constants.CANVASWIDTH + Constants.CANVASHEIGHT) / (GraphDefaults.SIDELENGTH * 2)) + "px";
 
         document.getElementById(GRAPHCLASSES.yAxisLabels+id).appendChild(newLabel);
 
@@ -2086,7 +2835,8 @@ function makeLinesY(dataCounts, id, isData2=false, type="normal") {
         const newLine = document.createElement("div");
 
         newLine.className = "graphLineY variablePosition";
-        newLine.style.bottom = (i * Constants.CANVASSIDELENGTH / lines) + "px";
+        newLine.style.width = Constants.CANVASWIDTH +"px";
+        newLine.style.bottom = (i * Constants.CANVASHEIGHT / lines) + "px";
             
         document.getElementById(GRAPHCLASSES.graphCanvas+id).appendChild(newLine);
         
@@ -2129,8 +2879,9 @@ function makeDistributedLinesY(dataCounts, id) {
 
         newLabel.className = "variablePosition";
         newLabel.style.transform = "translateY(50%)"
-        newLabel.style.bottom = (i * Constants.CANVASSIDELENGTH / lines) + "px";
+        newLabel.style.bottom = (i * Constants.CANVASHEIGHT / lines) + "px";
         newLabel.innerHTML = parseFloat((startValue + i*lineInterval).toPrecision(Constants.SIGFIGCONSTANT));
+        newLabel.style.fontSize = GraphDefaults.PFONTSIZE * ((Constants.CANVASWIDTH + Constants.CANVASHEIGHT) / (GraphDefaults.SIDELENGTH * 2)) + "px";
 
         document.getElementById(GRAPHCLASSES.yAxisLabels+id).appendChild(newLabel);
 
@@ -2138,7 +2889,8 @@ function makeDistributedLinesY(dataCounts, id) {
         const newLine = document.createElement("div");
 
         newLine.className = "graphLineY variablePosition";
-        newLine.style.bottom = (i * Constants.CANVASSIDELENGTH / lines) + "px";
+        newLine.style.width = Constants.CANVASWIDTH +"px";
+        newLine.style.bottom = (i * Constants.CANVASHEIGHT / lines) + "px";
             
         document.getElementById(GRAPHCLASSES.graphCanvas+id).appendChild(newLine);
         
@@ -2177,6 +2929,16 @@ function makeLinesX(dataCounts, id, isData2=false, type="normal") {
 
     if (type=="scatter") lineInterval = ((maxValue - startValue)/ 10);
 
+    if (type == "lineGraph") {
+
+        startValue = minValue;
+
+        maxValue = Math.max(...dataCounts)
+
+        lineInterval = ((maxValue - startValue)/ 10)
+
+    }
+
 
     lineInterval = parseFloat(lineInterval.toPrecision(Constants.SIGFIGCONSTANT));
 
@@ -2185,9 +2947,9 @@ function makeLinesX(dataCounts, id, isData2=false, type="normal") {
 
     try {
 
-        fontSize = Math.min(15,  15* 4/Math.sqrt(lineInterval.toString().length));
+        fontSize = Math.min(GraphDefaults.PFONTSIZE,  GraphDefaults.PFONTSIZE* 4/Math.sqrt(lineInterval.toString().length)) * ((Constants.CANVASWIDTH + Constants.CANVASHEIGHT) / (GraphDefaults.SIDELENGTH * 2));
     } catch {
-        fontSize = 15; 
+        fontSize = GraphDefaults.PFONTSIZE * ((Constants.CANVASWIDTH + Constants.CANVASHEIGHT) / (GraphDefaults.SIDELENGTH * 2)); 
     }
 
 
@@ -2195,7 +2957,7 @@ function makeLinesX(dataCounts, id, isData2=false, type="normal") {
         const newLabel = document.createElement("p");
 
         newLabel.className = "variablePosition";
-        newLabel.style.left = (i * Constants.CANVASSIDELENGTH / 11) + "px";
+        newLabel.style.left = (i * Constants.CANVASWIDTH / 11) + "px";
         newLabel.style.transform = "translateX(-50%)"
         newLabel.innerHTML = parseFloat((startValue + i*lineInterval).toPrecision(Constants.SIGFIGCONSTANT));
         newLabel.style.fontSize = fontSize + "px";
@@ -2206,7 +2968,8 @@ function makeLinesX(dataCounts, id, isData2=false, type="normal") {
             const newLine = document.createElement("div");
     
             newLine.className = "graphLineX variablePosition";
-            newLine.style.left = (i * Constants.CANVASSIDELENGTH / 11) + "px";
+            newLine.style.height = Constants.CANVASHEIGHT + "px";
+            newLine.style.left = (i * Constants.CANVASWIDTH / 11) + "px";
                 
             document.getElementById(GRAPHCLASSES.graphCanvas+id).appendChild(newLine);
 
@@ -2229,10 +2992,10 @@ function makeCustomLinesX(dataNames, id) {
         const newLabel = document.createElement("p");
 
         newLabel.className = "variablePosition";
-        newLabel.style.left = (i * Constants.CANVASSIDELENGTH / lines) + "px";
+        newLabel.style.left = (i * Constants.CANVASWIDTH / lines) + "px";
         newLabel.innerHTML = dataNames[i-1];
         newLabel.style.transform = "translate(-50%, 0%)"
-        newLabel.style.fontSize = Math.min((15 / (lines / 12)), 15) + "px";
+        newLabel.style.fontSize = Math.min((GraphDefaults.PFONTSIZE * 10 / (lines)), GraphDefaults.PFONTSIZE) * ((Constants.CANVASWIDTH + Constants.CANVASHEIGHT) / (GraphDefaults.SIDELENGTH * 2)) + "px";
 
         document.getElementById(GRAPHCLASSES.xAxisLabels+id).appendChild(newLabel);
 
@@ -2240,7 +3003,8 @@ function makeCustomLinesX(dataNames, id) {
         const newLine = document.createElement("div");
 
         newLine.className = "graphLineX variablePosition";
-        newLine.style.left = (i * Constants.CANVASSIDELENGTH / lines) + "px";
+         newLine.style.height = Constants.CANVASHEIGHT + "px";
+        newLine.style.left = (i * Constants.CANVASWIDTH / lines) + "px";
             
         document.getElementById(GRAPHCLASSES.graphCanvas+id).appendChild(newLine);
 
@@ -2322,13 +3086,25 @@ function sigFigify(number) {
 
 //renderGraph("bar", "Department", "Department");
 
-//renderGraph("bar", "Department");
+//renderGraph("bar", "Relationship Status");
 
-renderGraph("boxPlot", "Department", "Age")
+//renderGraph("boxPlot", "Relationship Status", "Ranking");
 
-renderGraph("normalDistribution", "Age")
+//renderGraph("histogram", "Income", 5);
 
-//renderGraph("scatterplot", "Approval of Congress", "Income")
+setTargetDiv("testDiv")
+
+//renderGraph("scatterplot", "Income", "Age")
+
+renderGraph("bar", "Relationship Status")
+
+//renderGraph("histogram", "Income", 5)
+
+//renderGraph("frequencyPolygon", "Income", 5)
+
+//renderGraph("normalDistribution", "Ranking")
+
+//destroyGraph("No0");
 
 //renderGraph("ogive", "Income", 10);
 
