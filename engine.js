@@ -184,6 +184,8 @@ let demoData = {
 
     "Dpt. Count": [9, 6, 5, 6],
 
+    "Median Income": [80000, 60000, 112000, 69000],
+
     "Name": ["Adrian",
             "Boris",
             "Cherry",
@@ -2069,7 +2071,7 @@ function funnelGraph(data1, data2) {
 
         leftTriangle.style.right = ((currentWidth - 2 * neededDifference) / 2) + (Constants.CANVASWIDTH / 2) - 0.8 + "px"; // -0.4 connects them.
 
-        leftTriangle.style.bottom = (0.6 * ((data1Counts.length - 1 - i) / (data1Counts.length - 1)) * Constants.CANVASHEIGHT + 0.1 * Constants.CANVASHEIGHT) + "px";
+        leftTriangle.style.bottom = ((0.8 * Constants.CANVASHEIGHT - heightFactor / 2) - heightFactor * i) + "px";
 
         document.getElementById(GRAPHCLASSES.graphCanvas+myId).appendChild(leftTriangle)
 
@@ -2089,13 +2091,13 @@ function funnelGraph(data1, data2) {
 
         rightTriangle.style.left = ((currentWidth - 2 * neededDifference) / 2) + (Constants.CANVASWIDTH / 2) - 0.8 + "px"; // -1 connects them.
 
-        rightTriangle.style.bottom = (0.6 * ((data1Counts.length - 1 - i) / (data1Counts.length - 1)) * Constants.CANVASHEIGHT + 0.1 * Constants.CANVASHEIGHT) + "px";
+        rightTriangle.style.bottom = ((0.8 * Constants.CANVASHEIGHT - heightFactor / 2) - heightFactor * i) + "px";
 
         document.getElementById(GRAPHCLASSES.graphCanvas+myId).appendChild(rightTriangle)
 
         lastDifference = neededDifference;
 
-        funnelBar.style.bottom = (0.6 * ((data1Counts.length - 1 - i) / (data1Counts.length - 1)) * Constants.CANVASHEIGHT + 0.1 * Constants.CANVASHEIGHT) + "px"; //80% range. 10% is half of 20%.
+        funnelBar.style.bottom = ((0.8 * Constants.CANVASHEIGHT - heightFactor / 2) - heightFactor * i) + "px"; //80% range. 10% is half of 20%.
 
         funnelBar.innerHTML = data1Counts[i];
 
@@ -2885,13 +2887,15 @@ function funnelGraphLabels(dataNames, id) {
 
         const labelDiv = document.createElement("div");
 
+        const heightFactor = Constants.CANVASHEIGHT * 0.8 / dataNames.length;
+
         labelDiv.className = "variablePosition";
 
         labelDiv.style.width =  0.8 * GraphDefaults.DEFAULTYLABELSWIDTH * (Constants.CANVASWIDTH / GraphDefaults.SIDELENGTH)+"px"; //slightly more headroom with the 0.8
 
         labelDiv.style.height = ((0.8 * Constants.CANVASHEIGHT) / dataNames.length)+"px";
 
-        labelDiv.style.bottom = (0.6 * ((dataNames.length - 1 - i) / (dataNames.length - 1)) * Constants.CANVASHEIGHT + 0.1 * Constants.CANVASHEIGHT) + "px"
+        labelDiv.style.bottom = ((0.8 * Constants.CANVASHEIGHT - heightFactor / 2) - heightFactor * i) + "px"
 
         labelDiv.innerHTML = dataNames[i];
 
@@ -2899,10 +2903,10 @@ function funnelGraphLabels(dataNames, id) {
 
         labelDiv.style.textAlign = "right";
 
-        if ((dataNames[i].length) < 9) {
-            //console.log("hey")
+        if ((dataNames[i].length) > 15) {
+            console.log("hey")
             labelDiv.style.overflowWrap = "break-word";
-            labelDiv.style.wordBreak = "break-all";
+            //labelDiv.style.wordBreak = "break-all";
         }
 
         document.getElementById(GRAPHCLASSES.yAxisLabels+id).appendChild(labelDiv);
@@ -3421,13 +3425,15 @@ setTargetDiv("testDiv")
 
 setSetting("RAW", false)
 
-renderGraph("funnel", "Dpt.", "Dpt. Count")
+renderGraph("funnel", "Dpt.", "Median Income")
+
+renderGraph("boxPlot", "Department", "Income")
 
 setSetting("RAW", true)
 
 //renderGraph("bar", "Department")
 
-renderGraph("funnel", "Department")
+//renderGraph("funnel", "Relationship Status")
 
 //renderGraph("histogram", "Income", 5)
 
