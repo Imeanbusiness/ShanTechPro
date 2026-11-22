@@ -24,7 +24,12 @@ let Constants = {
 
     SORT: true, //true if data should be alphabetically sorted, or if it should be first come first serve.
 
-    RAW: true //assumes the data is raw and counts each point if true. Is considered organized if false.
+    RAW: true, //assumes the data is raw and counts each point if true. Is considered organized if false.
+
+    ADJUSTEDSCATTERPLOTS: true, //adjusts the first value on the scatterplot to be closer to the set minimum
+
+    LINEOFBESTFIT: true //adds a line of best fit to the scatterplot
+
 }
 
 const GraphDefaults = {
@@ -179,12 +184,6 @@ setGraphicsMode("medium");
 let demoData = {
 
     parentItem : "Employee",
-
-    "Dpt.": ["Accounting", "Customer Support", "Engineering", "Management"],
-
-    "Dpt. Count": [9, 6, 5, 6],
-
-    "Median Income": [80000, 60000, 112000, 69000],
 
     "Name": ["Adrian",
             "Boris",
@@ -370,7 +369,25 @@ let demoData = {
         23, 
         24, 
         25, 
-        26]
+        26],
+
+    "Reverse Ranking": [26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1],
+
+    "College Grade Average": [76, 54, 83, 61, 47, 78, 52, 70, 43, 68, 59, 45, 73, 40, 64, 51, 67, 38, 57, 46, 62, 36, 53, 44, 49, 39]
+}
+
+let organizedDemoData = {
+
+    parentItem : "Employee",
+
+    "Dpt.": ["Accounting", "Customer Support", "Engineering", "Management"],
+
+    "Dpt. Count": [9, 6, 5, 6],
+
+    "Median Income": [80000, 60000, 112000, 69000]
+
+
+
 }
 
 let parentData = demoData;
@@ -471,7 +488,7 @@ function makeGraph(xAlignment, yAlignment, id) {
 
                 graphItem.style.width = (GraphDefaults.DEFAULTYLABELSWIDTH * ((Constants.CANVASWIDTH + Constants.CANVASHEIGHT) / (GraphDefaults.SIDELENGTH * 2))) + "px";
 
-                console.log((GraphDefaults.DEFAULTYLABELSWIDTH * (Constants.CANVASWIDTH / GraphDefaults.SIDELENGTH)))
+                //console.log((GraphDefaults.DEFAULTYLABELSWIDTH * (Constants.CANVASWIDTH / GraphDefaults.SIDELENGTH)))
 
             }
 
@@ -799,6 +816,13 @@ function scatterplotGraph(data1, data2, data3) {
 
     //draw points next and finish up
 
+    //console.log(calculateCorrelationCoefficient(data1Names, data2Names));
+
+    const yRange = maxY[0] - maxY[1];
+
+    const xRange = maxX[0] - maxX[1];
+
+    //console.log(xRange)
     
     let colorCycle = 0;
 
@@ -822,6 +846,71 @@ function scatterplotGraph(data1, data2, data3) {
         document.getElementById(GRAPHCLASSES.graphCanvas+myId).appendChild(point);
 
     }
+
+    //line of best fit
+
+    if (Constants.LINEOFBESTFIT) {
+
+
+        let slope = (calculateCorrelationCoefficient(data2Names, data1Names) * ((calculateStandardDeviation(data1Names) / maxY[0]) / (calculateStandardDeviation(data2Names) / maxX[0])));
+    
+        console.log(calculateStandardDeviation(data1Names), calculateStandardDeviation(data2Names))
+    
+        if ((calculateStandardDeviation(data1Names) / maxY[0]) / (calculateStandardDeviation(data2Names) / maxX[0]) > 1) {
+    
+            slope = 1 / (calculateCorrelationCoefficient(data2Names, data1Names) * ((calculateStandardDeviation(data2Names) / maxX[0]) / (calculateStandardDeviation(data1Names) / maxY[0])));
+    
+        }
+    
+        console.log(slope);
+    
+        xMean = sumData(data2Names) / data2Names.length;
+    
+        yMean = sumData(data1Names) / data1Names.length;
+    
+        const lineStartingY = ((yMean - maxY[1]) / maxY[0] - slope * (xMean - maxX[1]) / maxX[0]) * Constants.CANVASHEIGHT; //yi + M(-xi)
+    
+        //console.log(lineStartingY)
+    
+        const lineEndingY = (slope * ((maxX[0] - xMean + maxX[1]) / maxX[0]) + (yMean - maxY[1]) / maxY[0]) * Constants.CANVASHEIGHT; //yi + M(maxX-xi)
+    
+        //console.log(lineEndingY);
+    
+        let differenceY = lineEndingY - lineStartingY //maxX[1] is ALWAYS 0 on this kind of scatterplot.
+    
+        const middleYValue = lineStartingY + differenceY / 2;
+    
+        const rotationAngle = -Math.atan(differenceY / Constants.CANVASWIDTH);
+        
+        const lineLength = Math.sqrt(differenceY ** 2 + Constants.CANVASWIDTH ** 2); // makes sure correlation line always fits.
+    
+        console.log(lineLength)
+    
+        const correlationLine = document.createElement("div");
+    
+        makeNoOverflowSection(myId);
+    
+        correlationLine.className = "variablePosition graphableLine";
+    
+        correlationLine.style.width = lineLength + "px";
+    
+        correlationLine.style.bottom = middleYValue + "px";
+    
+        correlationLine.style.left = Constants.CANVASWIDTH / 2 + "px";
+    
+        correlationLine.style.transform = "translate(-50%, -50%) rotate(" + rotationAngle + "rad)";
+    
+        correlationLine.style.backgroundColor = "#222222";
+    
+        correlationLine.style.height = "3px";
+    
+        correlationLine.style.zIndex = "-5";
+    
+        document.getElementById(GRAPHCLASSES.graphCanvas+"noOverflow"+myId).appendChild(correlationLine);
+
+
+    }
+
 
     document.getElementById(GRAPHCLASSES.graphTitle+ "Text" +myId).innerHTML = graphName;  
 
@@ -1630,7 +1719,7 @@ function boxPlotGraph(data1, data2) {
 }
 
 
-function lineGraph(data1, data2) {
+function lineGraph(data2, data1) { //I accidentally swapped x and y while programming this...
 
     const myId = "No" + graphRenderedTimes;
 
@@ -2065,7 +2154,7 @@ function funnelGraph(data1, data2) {
 
         leftTriangle.style.borderStyle = "solid";
 
-        leftTriangle.style.borderWidth = heightFactor + "px 0 0 "+ neededDifference+"px";
+        leftTriangle.style.borderWidth = heightFactor + 1 + "px 0 0 "+ neededDifference+"px";
 
         leftTriangle.style.borderColor = COLORCYCLE[colorCycle] +" transparent transparent transparent";
 
@@ -2085,7 +2174,7 @@ function funnelGraph(data1, data2) {
 
         rightTriangle.style.borderStyle = "solid";
 
-        rightTriangle.style.borderWidth = heightFactor + "px " + neededDifference +"px 0 0";
+        rightTriangle.style.borderWidth = heightFactor + 1 + "px " + neededDifference +"px 0 0";
 
         rightTriangle.style.borderColor = COLORCYCLE[colorCycle] +" transparent transparent transparent";
 
@@ -3112,6 +3201,12 @@ function makeLinesY(dataCounts, id, isData2=false, type="normal") {
     }
     //console.log(startValue);
 
+    if (type == "scatter" && Constants.ADJUSTEDSCATTERPLOTS) {
+
+        startValue = minValue - (maxValue - minValue) / 10;
+
+    }
+
     lineInterval = Math.ceil(((maxValue - startValue)/ (lines - 2)));
 
     if (type=="scatter") lineInterval = ((maxValue - startValue)/ (lines - 1));
@@ -3226,24 +3321,31 @@ function makeLinesX(dataCounts, id, isData2=false, type="normal") {
         startValue = Math.floor(0.4 * maxValue);
         
     }
+
+    if (type == "scatter" && Constants.ADJUSTEDSCATTERPLOTS) {
+
+        startValue = minValue - (maxValue - minValue) / 10;
+
+    }
+
     //console.log(startValue);
 
-    lineInterval = Math.ceil((maxValue - startValue)/ 9);
+    lineInterval = sigFigify((maxValue - startValue)/ 9);
 
-    if (type=="scatter") lineInterval = ((maxValue - startValue)/ 10);
+    if (type=="scatter") lineInterval = sigFigify((maxValue - startValue)/ 10);
 
     if (type == "lineGraph") {
 
         startValue = minValue;
 
-        maxValue = Math.max(...dataCounts)
+        maxValue = Math.max(...dataCounts);
 
-        lineInterval = ((maxValue - startValue)/ 10)
+        lineInterval = sigFigify((maxValue - startValue)/ 10);
 
     }
 
 
-    lineInterval = parseFloat(lineInterval.toPrecision(Constants.SIGFIGCONSTANT));
+    //lineInterval = parseFloat(lineInterval.toPrecision(Constants.SIGFIGCONSTANT));
 
 
     let fontSize = 0;
@@ -3262,7 +3364,7 @@ function makeLinesX(dataCounts, id, isData2=false, type="normal") {
         newLabel.className = "variablePosition";
         newLabel.style.left = (i * Constants.CANVASWIDTH / 11) + "px";
         newLabel.style.transform = "translateX(-50%)"
-        newLabel.innerHTML = parseFloat((startValue + i*lineInterval).toPrecision(Constants.SIGFIGCONSTANT));
+        newLabel.innerHTML = sigFigify((startValue + i*lineInterval));
         newLabel.style.fontSize = fontSize + "px";
 
         document.getElementById(GRAPHCLASSES.xAxisLabels+id).appendChild(newLabel);
@@ -3280,7 +3382,6 @@ function makeLinesX(dataCounts, id, isData2=false, type="normal") {
         
 
     }
-
 
     return [(lineInterval) * 11, startValue];
 
@@ -3407,43 +3508,90 @@ function sigFigify(number) {
 
 }
 
-//init code
+function calculateCorrelationCoefficient(data1Counts, data2Counts) {
+    
+    dataSetX = [...data1Counts];
 
-//renderGraph("pie", "Department")
+    dataSetY = [...data2Counts];
 
-//renderGraph("bar", "Department", "Department");
+    if (dataSetX.length != dataSetY.length) return;
 
-//renderGraph("bar", "Relationship Status");
+    xMean = sumData(dataSetX) / dataSetX.length;
 
-//renderGraph("boxPlot", "Relationship Status", "Ranking");
+    yMean = sumData(dataSetY) / dataSetY.length;
 
-//renderGraph("histogram", "Income", 5);
+    let covariance = 0;
+
+    let sampleVarianceX = 0;
+
+    let sampleVarianceY = 0;
+
+    for (let i = 0; i < dataSetX.length; i++) {
+
+        covariance += (dataSetX[i] - xMean) * (dataSetY[i] - yMean);
+
+        sampleVarianceX += ((dataSetX[i] - xMean) ** 2);
+        
+        sampleVarianceY += ((dataSetY[i] - yMean) ** 2);
+
+    }
+    
+    const standardDeviationXY = Math.sqrt(sampleVarianceY * sampleVarianceX);
+
+    const correlationCoefficient = covariance /  standardDeviationXY;
+
+    return sigFigify(correlationCoefficient);
+
+
+}
+
+
+function makeNoOverflowSection(id) {
+
+    const phantomDiv = document.createElement("div");
+
+    phantomDiv.id = GRAPHCLASSES.graphCanvas+"noOverflow"+id;
+
+    phantomDiv.style.width = Constants.CANVASWIDTH+"px";
+
+    phantomDiv.style.height = Constants.CANVASHEIGHT+"px";
+
+    phantomDiv.style.overflow = "hidden";
+
+    phantomDiv.style.position = "relative";
+
+    document.getElementById(GRAPHCLASSES.graphCanvas+id).appendChild(phantomDiv);
+
+
+
+}
+
+
+
+
+
+
+
+//##############################################
+//CODE TESTING 
+//##############################################
 
 setTargetDiv("testDiv")
 
-//renderGraph("scatterplot", "Income", "Age")
-
-setSetting("RAW", false)
-
-renderGraph("funnel", "Dpt.", "Median Income")
-
-renderGraph("boxPlot", "Department", "Income")
-
 setSetting("RAW", true)
 
-//renderGraph("bar", "Department")
+//renderGraph("boxPlot", "Department", "Income")
 
-//renderGraph("funnel", "Relationship Status")
+renderGraph("scatterplot", "Income", "Age")
 
-//renderGraph("histogram", "Income", 5)
+setSetting("LINEOFBESTFIT", false)
 
-//renderGraph("frequencyPolygon", "Income", 5)
+setSetting("ADJUSTEDSCATTERPLOTS", false)
 
-//renderGraph("normalDistribution", "Ranking")
+renderGraph("scatterplot", "Income", "Age")
 
-//destroyGraph("No0");
 
-//renderGraph("ogive", "Income", 10);
+
 
 
 
