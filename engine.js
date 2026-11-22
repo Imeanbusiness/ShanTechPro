@@ -28,7 +28,9 @@ let Constants = {
 
     ADJUSTEDSCATTERPLOTS: true, //adjusts the first value on the scatterplot to be closer to the set minimum
 
-    LINEOFBESTFIT: true //adds a line of best fit to the scatterplot
+    LINEOFBESTFIT: true, //adds a line of best fit to the scatterplot
+
+    CUSTOMNAME: "null"
 
 }
 
@@ -543,6 +545,8 @@ function makeGraph(xAlignment, yAlignment, id) {
 
             
             document.getElementById(itemClass + id).style.width = Constants.CANVASWIDTH + "px";
+
+            document.getElementById(itemClass + id).style.height = GraphDefaults.GRAPHTITLEHEIGHT * findHeightGraphScale() + "px";
             
             title.id = itemClass+ "Text" + id;
         
@@ -604,6 +608,9 @@ function renderGraph(type, data1, data2="null", data3="null") { //logic + render
             break;
         case "funnel":
             funnelGraph(data1, data2);
+            break;
+        case "correlationHeatmap":
+            correlationHeatmapGraph(data1);
             break;
         default:
             console.log("Invalid graph type!");
@@ -2219,7 +2226,176 @@ function funnelGraph(data1, data2) {
 
 
 
+function correlationHeatmapGraph(data1) {
 
+    //this is a unique case where data1 is an array of headers.
+
+    const myId = "No"+graphRenderedTimes;
+
+    let graphName = parentData.parentItem+" Correlation Heatmap";
+
+    graphRenderedTimes++;
+
+    let data1Names = [];
+    let data1Data = [];
+
+    for (let i = 0; i < data1.length; i++) {
+
+        if (!verifyData(parentData, data1[i])) return;
+
+        data1Names.push(data1[i]);
+
+        data1Data.push(parentData[data1[i]])
+
+
+    }
+
+    dataSort(data1Names, data1Data);
+
+    console.log(data1Names);
+
+    console.log(data1Data);
+
+    makeGraph("end", "end", myId);
+
+    //box logic
+
+    const widthFactor = Constants.CANVASWIDTH / data1Names.length;
+
+    const heightFactor = Constants.CANVASHEIGHT / data1Names.length;
+
+    document.getElementById(GRAPHCLASSES.graphCanvas+myId).classList.remove("bordered")
+
+    for (let i = 0; i < data1Names.length; i++) {
+
+        const currentData = data1Data[i];
+
+        for (let j = 0; j < data1Names.length; j++) {
+
+            const currentCorrelation = roundToify(calculateCorrelationCoefficient(currentData, data1Data[j]));
+
+            console.log(currentCorrelation);
+
+            const box = document.createElement("div");
+
+            box.className = "variablePosition";
+
+            box.style.height = heightFactor + "px";
+
+            box.style.width = widthFactor + "px";
+
+            box.style.left = ((j) * widthFactor)+"px";
+
+            box.style.bottom = (Constants.CANVASHEIGHT - (i+1) * heightFactor)+"px";
+            
+            box.style.color = "white";
+
+            box.style.backgroundClip = "border-box";
+
+            box.style.borderLeft = "solid black 2px";
+
+            box.style.borderTop = "solid black 2px";
+
+            if (j == data1Names.length-1) { //last one
+
+                box.style.borderRight = "solid black 2px"
+
+            }
+
+            if (i == data1Names.length-1) { //last one
+
+                box.style.borderBottom = "solid black 2px"
+
+            }
+
+            if (Math.abs(currentCorrelation) < 0.5) box.style.color = "black";
+
+            if (currentCorrelation > 0) box.style.backgroundColor = "rgb("+(255-(currentCorrelation*255/4))+", "+(255-(currentCorrelation*255/1.3))+", "+(255-(currentCorrelation*255))+")";
+
+            if (currentCorrelation < 0) box.style.backgroundColor = "rgb("+(255-(-currentCorrelation*255))+", "+(255-(-currentCorrelation*255/1.3))+", "+(255-(-currentCorrelation*255/4))+")";
+
+            if (currentCorrelation == 0) box.style.backgroundColor = "white";
+
+            box.innerHTML = currentCorrelation;
+
+            box.style.fontSize = (5 * GraphDefaults.PFONTSIZE / data1Names.length) * find2DGraphScale() + "px";
+
+            document.getElementById(GRAPHCLASSES.graphCanvas+myId).appendChild(box);
+
+        }
+
+
+    }
+
+    makeCustomLabelsX(data1Names, myId);
+
+    let reversedData1Names = [...data1Names];
+
+    reverseDataOrder(reversedData1Names);
+
+    makeCustomLabelsY(reversedData1Names, myId)
+
+    document.getElementById(GRAPHCLASSES.yAxisTitle + myId).remove();
+
+    document.getElementById(GRAPHCLASSES.xAxisTitle + "Text" + myId).remove()
+
+    document.getElementById(GRAPHCLASSES.graphTitle + "Text" + myId).innerHTML = graphName;
+
+    const heatmapLegendDiv = document.createElement("div");
+
+    heatmapLegendDiv.style.height = 1.3 * (GraphDefaults.AXISTITLEVARIABLESIZE * Constants.CANVASHEIGHT / GraphDefaults.SIDELENGTH) + "px";
+
+    heatmapLegendDiv.style.width = 1 * Constants.CANVASWIDTH + "px";
+
+    heatmapLegendDiv.style.position = "relative";
+
+    const heatmapLegendDiagram = document.createElement("div");
+
+    heatmapLegendDiagram.className = "variablePosition bordered"
+
+    heatmapLegendDiagram.style.transform = "translateY(50%)"
+
+    heatmapLegendDiagram.style.bottom =  (GraphDefaults.AXISTITLEVARIABLESIZE * Constants.CANVASHEIGHT / GraphDefaults.SIDELENGTH) + "px";
+
+    for (let i = 0; i < 5; i++) {
+
+        const newLabel = document.createElement("p")
+
+        newLabel.className = "variablePosition"
+
+        newLabel.style.left = ((i / 4) * Constants.CANVASWIDTH) + "px"
+
+        newLabel.style.bottom = 0 * (GraphDefaults.AXISTITLEVARIABLESIZE * Constants.CANVASHEIGHT / GraphDefaults.SIDELENGTH) +"px";
+
+        newLabel.style.transform = "translate(-50%, 50%)"
+
+        newLabel.style.fontSize = (0.9 * GraphDefaults.PFONTSIZE * find2DGraphScale())+"px";
+
+        newLabel.innerHTML = (-1 + 0.5 * i)
+
+        heatmapLegendDiv.appendChild(newLabel);
+
+    }
+
+    //heatmapLegendDiagram.style.left =  (GraphDefaults.AXISTITLEVARIABLESIZE * Constants.CANVASHEIGHT / GraphDefaults.SIDELENGTH) + "px";
+
+    heatmapLegendDiagram.style.height = 0.75 * (GraphDefaults.AXISTITLEVARIABLESIZE * Constants.CANVASHEIGHT / GraphDefaults.SIDELENGTH) + "px";
+
+    heatmapLegendDiagram.style.width = 1 * Constants.CANVASWIDTH + "px";
+
+    heatmapLegendDiagram.style.backgroundColor = "white"; /* For browsers that do not support gradients */
+
+    heatmapLegendDiagram.style.backgroundImage = "linear-gradient(to right, rgb(0, 59, 255) , white, rgb(255, 59, 0))";
+    
+    heatmapLegendDiv.appendChild(heatmapLegendDiagram);
+
+    document.getElementById(GRAPHCLASSES.xAxisTitle + myId).append(heatmapLegendDiv);
+
+    document.getElementById(GRAPHCLASSES.graphParent + myId).style.height = (Constants.CANVASHEIGHT + (Constants.CANVASHEIGHT / GraphDefaults.SIDELENGTH) * (GraphDefaults.PARENTSIDELENGTH - GraphDefaults.SIDELENGTH) + 20 * findHeightGraphScale()) + "px";
+
+    
+
+}
 
 
 
@@ -3249,6 +3425,57 @@ function makeLinesY(dataCounts, id, isData2=false, type="normal") {
 
 }
 
+function makeCustomLinesY(dataNames, id, onlyLabels = false) {
+
+    const lines = dataNames.length + 1; //extra line so that all lines are in the middle!
+
+    for (let i = 1; i < lines; i++) {
+
+        const newLabel = document.createElement("p");
+
+        newLabel.className = "variablePosition";
+        newLabel.style.bottom = (i * Constants.CANVASWIDTH / lines) + "px";
+        newLabel.innerHTML = dataNames[i-1];
+        newLabel.style.transform = "translateY(50%)"
+        newLabel.style.fontSize = GraphDefaults.PFONTSIZE * ((Constants.CANVASWIDTH + Constants.CANVASHEIGHT) / (GraphDefaults.SIDELENGTH * 2)) + "px";
+
+        document.getElementById(GRAPHCLASSES.yAxisLabels+id).appendChild(newLabel);
+
+       if (!onlyLabels) {
+
+            const newLine = document.createElement("div");
+
+            newLine.className = "graphLineY variablePosition";
+            newLine.style.width = Constants.CANVASHEIGHT + "px";
+            newLine.style.bottom = (i * Constants.CANVASWIDTH / lines) + "px";
+                
+            document.getElementById(GRAPHCLASSES.graphCanvas+id).appendChild(newLine);
+
+       }
+
+    }
+
+}
+
+function makeCustomLabelsY(dataNames, id) {
+
+    const lines = dataNames.length;
+    
+    for (let i = 0; i < lines; i++) {
+
+        const newLabel = document.createElement("p");
+
+        newLabel.className = "variablePosition";
+        newLabel.style.bottom = ((i + 0.5) * Constants.CANVASHEIGHT / lines) + "px";
+        newLabel.innerHTML = dataNames[i];
+        newLabel.style.transform = "translateY(50%)"
+        newLabel.style.fontSize = GraphDefaults.PFONTSIZE * ((Constants.CANVASWIDTH + Constants.CANVASHEIGHT) / (GraphDefaults.SIDELENGTH * 2)) + "px";
+
+        document.getElementById(GRAPHCLASSES.yAxisLabels+id).appendChild(newLabel);
+
+    }
+}
+
 function makeDistributedLinesY(dataCounts, id) {
 
     const lines = Constants.AXISLINES;
@@ -3387,7 +3614,7 @@ function makeLinesX(dataCounts, id, isData2=false, type="normal") {
 
 }
 
-function makeCustomLinesX(dataNames, id) {
+function makeCustomLinesX(dataNames, id, onlyLabels = false) {
 
     const lines = dataNames.length+1; //extra line so that all lines are in the middle!
 
@@ -3396,14 +3623,14 @@ function makeCustomLinesX(dataNames, id) {
         const newLabel = document.createElement("p");
 
         newLabel.className = "variablePosition";
-        newLabel.style.left = (i * Constants.CANVASWIDTH / lines) + "px";
+        newLabel.style.left = ((i) * Constants.CANVASWIDTH / lines) + "px";
         newLabel.innerHTML = dataNames[i-1];
         newLabel.style.transform = "translate(-50%, 0%)"
         newLabel.style.fontSize = Math.min((GraphDefaults.PFONTSIZE * 10 / (lines)), GraphDefaults.PFONTSIZE) * ((Constants.CANVASWIDTH + Constants.CANVASHEIGHT) / (GraphDefaults.SIDELENGTH * 2)) + "px";
 
         document.getElementById(GRAPHCLASSES.xAxisLabels+id).appendChild(newLabel);
 
-       
+       if (!onlyLabels) {
         const newLine = document.createElement("div");
 
         newLine.className = "graphLineX variablePosition";
@@ -3411,10 +3638,32 @@ function makeCustomLinesX(dataNames, id) {
         newLine.style.left = (i * Constants.CANVASWIDTH / lines) + "px";
             
         document.getElementById(GRAPHCLASSES.graphCanvas+id).appendChild(newLine);
+       }
 
     }
 
 }
+
+
+function makeCustomLabelsX(dataNames, id) {
+
+    const lines = dataNames.length;
+    
+    for (let i = 0; i < lines; i++) {
+
+        const newLabel = document.createElement("p");
+
+        newLabel.className = "variablePosition";
+        newLabel.style.left = ((i + 0.5) * Constants.CANVASWIDTH / lines) + "px";
+        newLabel.innerHTML = dataNames[i];
+        newLabel.style.transform = "translateX(-50%)"
+        newLabel.style.fontSize = GraphDefaults.PFONTSIZE * ((Constants.CANVASWIDTH + Constants.CANVASHEIGHT) / (GraphDefaults.SIDELENGTH * 2)) + "px";
+
+        document.getElementById(GRAPHCLASSES.xAxisLabels+id).appendChild(newLabel);
+
+    }
+}
+
 
 function dataSort(dataNames, dataNumbers = "null") {
 
@@ -3508,6 +3757,13 @@ function sigFigify(number) {
 
 }
 
+function roundToify(num) {
+
+  const factor = 10 ** Constants.SIGFIGCONSTANT;
+  return Math.round(num * factor) / factor;
+
+}
+
 function calculateCorrelationCoefficient(data1Counts, data2Counts) {
     
     dataSetX = [...data1Counts];
@@ -3538,7 +3794,7 @@ function calculateCorrelationCoefficient(data1Counts, data2Counts) {
     
     const standardDeviationXY = Math.sqrt(sampleVarianceY * sampleVarianceX);
 
-    const correlationCoefficient = covariance /  standardDeviationXY;
+    const correlationCoefficient = sigFigify(covariance /  standardDeviationXY);
 
     return sigFigify(correlationCoefficient);
 
@@ -3566,7 +3822,23 @@ function makeNoOverflowSection(id) {
 
 }
 
+function find2DGraphScale() {
 
+    return (Constants.CANVASWIDTH + Constants.CANVASHEIGHT) / (GraphDefaults.SIDELENGTH * 2);
+
+}
+
+function findHeightGraphScale() {
+
+    return (Constants.CANVASHEIGHT / GraphDefaults.SIDELENGTH);
+
+}
+
+function findWidthGraphScale() {
+
+    return (Constants.CANVASWIDTH / GraphDefaults.SIDELENGTH);
+
+}
 
 
 
@@ -3582,13 +3854,10 @@ setSetting("RAW", true)
 
 //renderGraph("boxPlot", "Department", "Income")
 
-renderGraph("scatterplot", "Income", "Age")
+renderGraph("correlationHeatmap", ["Income", "Age", "Ranking", "College Grade Average"])
 
-setSetting("LINEOFBESTFIT", false)
+//renderGraph("boxPlot", "Department", "Income")
 
-setSetting("ADJUSTEDSCATTERPLOTS", false)
-
-renderGraph("scatterplot", "Income", "Age")
 
 
 
