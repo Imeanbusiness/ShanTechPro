@@ -2180,7 +2180,7 @@ function funnelGraph(data1, data2) {
 
         leftTriangle.style.right = ((currentWidth - 2 * neededDifference) / 2) + (Constants.CANVASWIDTH / 2) - 0.8 + "px"; // -0.4 connects them.
 
-        leftTriangle.style.bottom = ((0.8 * Constants.CANVASHEIGHT - heightFactor / 2) - heightFactor * i) + "px";
+        leftTriangle.style.bottom = ((0.8 * Constants.CANVASHEIGHT - heightFactor / 2) - heightFactor * i)-1 + "px";
 
         document.getElementById(GRAPHCLASSES.graphCanvas+myId).appendChild(leftTriangle)
 
@@ -2200,7 +2200,7 @@ function funnelGraph(data1, data2) {
 
         rightTriangle.style.left = ((currentWidth - 2 * neededDifference) / 2) + (Constants.CANVASWIDTH / 2) - 0.8 + "px"; // -1 connects them.
 
-        rightTriangle.style.bottom = ((0.8 * Constants.CANVASHEIGHT - heightFactor / 2) - heightFactor * i) + "px";
+        rightTriangle.style.bottom = ((0.8 * Constants.CANVASHEIGHT - heightFactor / 2) - heightFactor * i)-1 + "px";
 
         document.getElementById(GRAPHCLASSES.graphCanvas+myId).appendChild(rightTriangle)
 
@@ -3879,17 +3879,19 @@ function findWidthGraphScale() {
 
 setTargetDiv("testDiv")
 
-setSetting("RAW", true)
+setSetting("RAW", false)
 
-setSetting("SORT", false)
+setSetting("SORT", true)
 
-//renderGraph("boxPlot", "Department", "Income")
+//setParentData(organizedDemoData);
 
-renderGraph("correlationHeatmap", ["Ranking", "Income", "Age", "College Grade Average", "Reverse Ranking", "Approval of Congress"])
+//renderGraph("normalDistribution", "Income")
 
-//renderGraph("scatterplot", "College Grade Average", "Approval of Congress")
+//renderGraph("correlationHeatmap", ["Ranking", "Income", "College Grade Average", "Reverse Ranking"])
 
-//renderGraph("boxPlot", "Department", "Income")
+//renderGraph("scatterplot", "College Grade Average", "Income")
+
+renderGraph("boxPlot", "Department", "Income")
 
 
 
