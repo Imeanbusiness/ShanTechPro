@@ -765,6 +765,7 @@ function barGraph(data1, data2) {
         document.getElementById(GRAPHCLASSES.yAxisTitle+ "Text" +myId).innerHTML = parentData.parentItem + " Count";
         
         document.getElementById(GRAPHCLASSES.xAxisTitle+ "Text" +myId).innerHTML = data1;
+        
         console.log(document.getElementById("graphNo0").style.height);
         
         makeLegends(data2Names, myId);
@@ -775,6 +776,9 @@ function barGraph(data1, data2) {
 
 
     }
+
+    if (Constants.CUSTOMNAME != "null") document.getElementById(GRAPHCLASSES.graphTitle+ "Text" +myId).innerHTML = Constants.CUSTOMNAME;  
+
 }
 
 function scatterplotGraph(data1, data2, data3) {
@@ -930,7 +934,7 @@ function scatterplotGraph(data1, data2, data3) {
     }
 
     
-
+    if (Constants.CUSTOMNAME != "null") document.getElementById(GRAPHCLASSES.graphTitle+ "Text" +myId).innerHTML = Constants.CUSTOMNAME;  
     
 }
 
@@ -1051,6 +1055,8 @@ function pieGraph(data1, data2) {
     //document.getElementById(GRAPHCLASSES.yAxisTitle+ "Text" +myId).innerHTML = parentData.parentItem;
 
     makeLegends(data1Names, myId);
+
+    if (Constants.CUSTOMNAME != "null") document.getElementById(GRAPHCLASSES.graphTitle+ "Text" +myId).innerHTML = Constants.CUSTOMNAME;  
 
 }
 
@@ -1218,6 +1224,8 @@ function ogiveGraph(data1, data2) {
 
     }
 
+    if (Constants.CUSTOMNAME != "null") document.getElementById(GRAPHCLASSES.graphTitle+ "Text" +myId).innerHTML = Constants.CUSTOMNAME;  
+
 
 }
 
@@ -1328,6 +1336,8 @@ function normalDistributionGraph(data1) {
 
     console.log(data1Names.length)
 
+    if (Constants.CUSTOMNAME != "null") document.getElementById(GRAPHCLASSES.graphTitle+ "Text" +myId).innerHTML = Constants.CUSTOMNAME;  
+
 }
 
 
@@ -1417,6 +1427,7 @@ function histogramGraph(data1, data2) {
 
     makeBars(myId, graphDataDimensions[0], graphDataDimensions[1], graphSections, classCount, classNames);
 
+    if (Constants.CUSTOMNAME != "null") document.getElementById(GRAPHCLASSES.graphTitle+ "Text" +myId).innerHTML = Constants.CUSTOMNAME;  
     
 }
 
@@ -1482,7 +1493,7 @@ function dotPlotGraph(data1, data2) {
 
     }
 
-
+    if (Constants.CUSTOMNAME != "null") document.getElementById(GRAPHCLASSES.graphTitle+ "Text" +myId).innerHTML = Constants.CUSTOMNAME;  
 
 }
 
@@ -1721,7 +1732,7 @@ function boxPlotGraph(data1, data2) {
     }
 
 
-    
+    if (Constants.CUSTOMNAME != "null") document.getElementById(GRAPHCLASSES.graphTitle+ "Text" +myId).innerHTML = Constants.CUSTOMNAME;  
     
 }
 
@@ -1880,7 +1891,7 @@ function lineGraph(data2, data1) { //I accidentally swapped x and y while progra
 
 
 
-
+    if (Constants.CUSTOMNAME != "null") document.getElementById(GRAPHCLASSES.graphTitle+ "Text" +myId).innerHTML = Constants.CUSTOMNAME;  
 
 
 
@@ -2055,6 +2066,8 @@ function frequencyPolygonGraph(data1, data2) {
     }
 
 
+    if (Constants.CUSTOMNAME != "null") document.getElementById(GRAPHCLASSES.graphTitle+ "Text" +myId).innerHTML = Constants.CUSTOMNAME;  
+
 }
 
 
@@ -2222,6 +2235,8 @@ function funnelGraph(data1, data2) {
     document.getElementById(GRAPHCLASSES.yAxisTitle+"Text"+myId).innerHTML = data1;
 
 
+    if (Constants.CUSTOMNAME != "null") document.getElementById(GRAPHCLASSES.graphTitle+ "Text" +myId).innerHTML = Constants.CUSTOMNAME;  
+
 }
 
 
@@ -2385,15 +2400,15 @@ function correlationHeatmapGraph(data1) {
 
     heatmapLegendDiagram.style.backgroundColor = "white"; /* For browsers that do not support gradients */
 
-    heatmapLegendDiagram.style.backgroundImage = "linear-gradient(to right, rgb(0, 59, 255) , white, rgb(255, 59, 0))";
+    heatmapLegendDiagram.style.backgroundImage = "linear-gradient(to right, rgb(0, 59, 191) , white, rgb(191, 59, 0))";
     
     heatmapLegendDiv.appendChild(heatmapLegendDiagram);
 
     document.getElementById(GRAPHCLASSES.xAxisTitle + myId).append(heatmapLegendDiv);
 
-    document.getElementById(GRAPHCLASSES.graphParent + myId).style.height = (Constants.CANVASHEIGHT + (Constants.CANVASHEIGHT / GraphDefaults.SIDELENGTH) * (GraphDefaults.PARENTSIDELENGTH - GraphDefaults.SIDELENGTH) + 20 * findHeightGraphScale()) + "px";
+    //document.getElementById(GRAPHCLASSES.graphParent + myId).style.height = (Constants.CANVASHEIGHT + (Constants.CANVASHEIGHT / GraphDefaults.SIDELENGTH) * (GraphDefaults.PARENTSIDELENGTH - GraphDefaults.SIDELENGTH) + 20 * findHeightGraphScale()) + "px";
 
-    
+    if (Constants.CUSTOMNAME != "null") document.getElementById(GRAPHCLASSES.graphTitle+ "Text" +myId).innerHTML = Constants.CUSTOMNAME;      
 
 }
 
@@ -2583,7 +2598,7 @@ function makeBars(id, range, startingValue, graphSections, graphData1, graphData
 
                     bottomValue += Constants.CANVASHEIGHT * ((item2)/ range);
 
-                    colorCycle = colorCycleCheck(colorCycle);
+                    if (spacerWidth != 0) colorCycle = colorCycleCheck(colorCycle);
 
                 }
 
@@ -3465,11 +3480,18 @@ function makeCustomLabelsY(dataNames, id) {
 
         const newLabel = document.createElement("p");
 
+        newLabel.style.maxWidth = 0.9 * GraphDefaults.DEFAULTYLABELSWIDTH * findWidthGraphScale();
         newLabel.className = "variablePosition";
         newLabel.style.bottom = ((i + 0.5) * Constants.CANVASHEIGHT / lines) + "px";
         newLabel.innerHTML = dataNames[i];
         newLabel.style.transform = "translateY(50%)"
-        newLabel.style.fontSize = GraphDefaults.PFONTSIZE * ((Constants.CANVASWIDTH + Constants.CANVASHEIGHT) / (GraphDefaults.SIDELENGTH * 2)) + "px";
+        newLabel.style.fontSize = Math.min(GraphDefaults.PFONTSIZE, 5 * GraphDefaults.PFONTSIZE / dataNames.length) * ((Constants.CANVASWIDTH + Constants.CANVASHEIGHT) / (GraphDefaults.SIDELENGTH * 2)) + "px";
+
+        if ((dataNames[i].length) > 15) {
+            console.log("hey")
+            newLabel.style.overflowWrap = "break-word";
+            //newLabel.style.wordBreak = "break-all";
+        }
 
         document.getElementById(GRAPHCLASSES.yAxisLabels+id).appendChild(newLabel);
 
@@ -3651,13 +3673,20 @@ function makeCustomLabelsX(dataNames, id) {
     
     for (let i = 0; i < lines; i++) {
 
-        const newLabel = document.createElement("p");
+        const newLabel = document.createElement("div");
 
+        newLabel.style.maxWidth = 0.9 * (Constants.CANVASWIDTH / lines) + "px"
         newLabel.className = "variablePosition";
         newLabel.style.left = ((i + 0.5) * Constants.CANVASWIDTH / lines) + "px";
         newLabel.innerHTML = dataNames[i];
         newLabel.style.transform = "translateX(-50%)"
-        newLabel.style.fontSize = GraphDefaults.PFONTSIZE * ((Constants.CANVASWIDTH + Constants.CANVASHEIGHT) / (GraphDefaults.SIDELENGTH * 2)) + "px";
+        newLabel.style.fontSize = Math.min(GraphDefaults.PFONTSIZE, 5 * GraphDefaults.PFONTSIZE / dataNames.length) * ((Constants.CANVASWIDTH + Constants.CANVASHEIGHT) / (GraphDefaults.SIDELENGTH * 2)) + "px";
+
+        if ((dataNames[i].length) > 15) {
+            console.log("hey")
+            newLabel.style.overflowWrap = "break-word";
+            //newLabel.style.wordBreak = "break-all";
+        }
 
         document.getElementById(GRAPHCLASSES.xAxisLabels+id).appendChild(newLabel);
 
@@ -3852,9 +3881,13 @@ setTargetDiv("testDiv")
 
 setSetting("RAW", true)
 
+setSetting("SORT", false)
+
 //renderGraph("boxPlot", "Department", "Income")
 
-renderGraph("correlationHeatmap", ["Income", "Age", "Ranking", "College Grade Average"])
+renderGraph("correlationHeatmap", ["Ranking", "Income", "Age", "College Grade Average", "Reverse Ranking", "Approval of Congress"])
+
+//renderGraph("scatterplot", "College Grade Average", "Approval of Congress")
 
 //renderGraph("boxPlot", "Department", "Income")
 
