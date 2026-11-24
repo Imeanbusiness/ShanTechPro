@@ -16,7 +16,9 @@ let Constants = {
 
     BARSECTIONCONSTANT: 2, //Add 2 spacers on the side. DO NOT MODIFY!
 
-    SIGFIGCONSTANT: 3, // set sig figs as 4 by default. Modify to your liking.
+    SIGFIGCONSTANT: 3, // set sig figs as 3 by default. 3 is recommended for scatterplots. Modify to your liking. Set to 0 if you don't use it.
+
+    DECIMALPLACESCONSTANT: 3, // turns on if sig figs are off. Uses rounding for your graphs instead.
 
     DISTRIBUTIONZVALUES: 4, // set Z values!
  
@@ -386,7 +388,9 @@ let organizedDemoData = {
 
     "Dpt. Count": [9, 6, 5, 6],
 
-    "Median Income": [80000, 60000, 112000, 69000]
+    "Median Income": [80000, 60000, 112000, 69000],
+
+    "Change in Hours": [20, -10, 5, -15]
 
 
 
@@ -2547,6 +2551,31 @@ function makeBars(id, range, startingValue, graphSections, graphData1, graphData
 
         bar.style.width = width+"px";
         bar.style.height = Constants.CANVASHEIGHT * ((data - dataStartingValue)/ dataRange) + "px"
+
+        bar.style.height = Math.abs(Constants.CANVASHEIGHT * data / dataRange)+"px";
+
+        
+
+        if (dataStartingValue <= 0) {
+
+            bar.style.transform = "translateY(0%)";
+
+            if (data <= 0) {
+
+                bar.style.top = Constants.CANVASHEIGHT * (1 - Math.abs(dataStartingValue) / dataRange) + "px";
+
+                console.log(-(dataStartingValue / dataRange))
+
+            } else {
+
+                bar.style.bottom = Constants.CANVASHEIGHT * (Math.abs(dataStartingValue) / dataRange) + "px";
+
+                console.log(-(dataStartingValue / dataRange))
+
+            }
+            
+        }
+
         //console.log((data - dataStartingValue)/ dataRange);
         bar.style.left = left+"px";
         bar.style.backgroundColor = color;
@@ -3390,6 +3419,10 @@ function makeLinesY(dataCounts, id, isData2=false, type="normal") {
         startValue = Math.floor(0.4 * maxValue);
         
     }
+
+    
+
+    console.log(startValue);
     //console.log(startValue);
 
     if (type == "scatter" && Constants.ADJUSTEDSCATTERPLOTS) {
@@ -3407,6 +3440,40 @@ function makeLinesY(dataCounts, id, isData2=false, type="normal") {
 
     lineInterval = sigFigify(lineInterval);
 
+    if (minValue < 0) {
+
+        
+        startValue = 1.1 * minValue; 
+        
+        lineInterval = Math.ceil(((maxValue - startValue)/ (lines - 2)));
+        console.log(lineInterval);
+        
+        let newMaximum = lineInterval * lines;
+
+        let lessThanZero = startValue;
+
+        let i = 1;
+
+        while (lessThanZero < 0 && i <= lines) {
+
+            lessThanZero = startValue + i * lineInterval;
+
+            i++;
+
+        }
+
+        lessThanZero -= lineInterval;
+
+        const amountToAdd = (-(lessThanZero));
+
+        console.log(lessThanZero)
+
+        if (i > 2) lineInterval += ((amountToAdd) / (i-2));
+
+        console.log(lineInterval);
+
+    }
+
 
 
     for (i = 0; i < lines; i++) {
@@ -3414,7 +3481,7 @@ function makeLinesY(dataCounts, id, isData2=false, type="normal") {
 
         newLabel.className = "variablePosition";
         newLabel.style.bottom = (i * Constants.CANVASHEIGHT / lines) + "px";
-        newLabel.innerHTML = parseFloat((startValue + i*lineInterval).toPrecision(Constants.SIGFIGCONSTANT));
+        newLabel.innerHTML = sigFigify((startValue + i*lineInterval));
         newLabel.style.transform = "translateY(50%)";
         newLabel.style.fontSize = GraphDefaults.PFONTSIZE * ((Constants.CANVASWIDTH + Constants.CANVASHEIGHT) / (GraphDefaults.SIDELENGTH * 2)) + "px";
 
@@ -3426,6 +3493,7 @@ function makeLinesY(dataCounts, id, isData2=false, type="normal") {
         newLine.className = "graphLineY variablePosition";
         newLine.style.width = Constants.CANVASWIDTH +"px";
         newLine.style.bottom = (i * Constants.CANVASHEIGHT / lines) + "px";
+        if ((sigFigify((startValue + i*lineInterval))) == 0) newLine.style.backgroundColor = "#555555";
             
         document.getElementById(GRAPHCLASSES.graphCanvas+id).appendChild(newLine);
         
@@ -3593,6 +3661,41 @@ function makeLinesX(dataCounts, id, isData2=false, type="normal") {
 
     }
 
+    if (minValue < 0) {
+
+        
+        startValue = 1.1 * minValue; 
+        
+        lineInterval = Math.ceil(((maxValue - startValue)/ (lines - 2)));
+        console.log(lineInterval);
+        
+        let newMaximum = lineInterval * lines;
+
+        let lessThanZero = startValue;
+
+        let i = 1;
+
+        while (lessThanZero < 0 && i <= lines) {
+
+            lessThanZero = startValue + i * lineInterval;
+
+            i++;
+
+        }
+
+        lessThanZero -= lineInterval;
+
+        const amountToAdd = (-(lessThanZero));
+
+        console.log(lessThanZero)
+
+        if (i > 2) lineInterval += ((amountToAdd) / (i-2));
+
+        console.log(lineInterval);
+
+    }
+
+
 
     //lineInterval = parseFloat(lineInterval.toPrecision(Constants.SIGFIGCONSTANT));
 
@@ -3624,6 +3727,7 @@ function makeLinesX(dataCounts, id, isData2=false, type="normal") {
             newLine.className = "graphLineX variablePosition";
             newLine.style.height = Constants.CANVASHEIGHT + "px";
             newLine.style.left = (i * Constants.CANVASWIDTH / 11) + "px";
+            if ((sigFigify((startValue + i*lineInterval))) == 0) newLine.style.backgroundColor = "#555555";
                 
             document.getElementById(GRAPHCLASSES.graphCanvas+id).appendChild(newLine);
 
@@ -3782,13 +3886,17 @@ function colorCycleCheck(count) {
 
 function sigFigify(number) {
 
-    return parseFloat(number.toPrecision(Constants.SIGFIGCONSTANT));
+    if (Constants.SIGFIGCONSTANT > 0) {
+        return parseFloat(number.toPrecision(Constants.SIGFIGCONSTANT));
+    } else {
+        return roundToify(number);
+    }
 
 }
 
 function roundToify(num) {
 
-  const factor = 10 ** Constants.SIGFIGCONSTANT;
+  const factor = 10 ** Constants.DECIMALPLACESCONSTANT;
   return Math.round(num * factor) / factor;
 
 }
@@ -3883,15 +3991,18 @@ setSetting("RAW", false)
 
 setSetting("SORT", true)
 
-//setParentData(organizedDemoData);
+setParentData(organizedDemoData);
 
 //renderGraph("normalDistribution", "Income")
 
-//renderGraph("correlationHeatmap", ["Ranking", "Income", "College Grade Average", "Reverse Ranking"])
+//renderGraph("correlationHeatmap", ["Approval of Congress", "Ranking", "Income", "College Grade Average", "Reverse Ranking"])
 
-//renderGraph("scatterplot", "College Grade Average", "Income")
+//renderGraph("scatterplot", "College Grade Average", "Reverse Ranking")
 
-renderGraph("boxPlot", "Department", "Income")
+renderGraph("scatterplot", "Change in Hours", "Median Income")
+
+
+//renderGraph("boxPlot", "Department", "Income")
 
 
 
