@@ -25,15 +25,121 @@ body {
     position: flex;
 }
 
-#testDiv {
+.projectTitle {
 
-    position: absolute;
-    transform: translate(-50%, -50%);
-    left: 50%;
-    top: 50%;
+    width: 400px;
 
 }
 
+.testMenu {
+    
+    width: 1600px;
+    height: 800px;
+    position: absolute;
+    transform: translate(-50%, -50%);
+    left: 50%;
+    top: 550px;
+    display: grid;
+    grid-template:
+    "graphTypes data1 data2 data3 testDemo";
+
+}
+
+#testDiv {
+
+    grid-area: testDemo;
+    height: 800px;
+    width: 800px;
+    place-self: center;
+
+}
+
+.dataMenus {
+
+    position: relative;
+
+    padding: 0px;
+
+    height: 800px;
+
+    width: 200px;
+
+    border-right: solid black 2px;
+
+    display: grid;
+
+    grid-template-rows: 50px 750px;
+
+    align-items: center;
+
+}
+
+.dataMenuHeader {
+
+    border-bottom: solid black 2px;
+
+    width: 200px;
+
+    height: 50px;
+
+    padding: 5px;
+
+    box-sizing: border-box
+
+}
+
+.textInput {
+
+    width: 150px;
+
+    height: 50px;
+
+    font-size: 21px;
+
+    padding: 5px;
+
+}
+
+.itemChecklist {
+
+    height: 730px;
+
+    width: 180px;
+
+    display: flex;
+
+    padding: 10px;
+
+    flex-direction: column;
+
+    justify-content: flex-start;
+
+    align-items: start;
+
+    text-align: left;
+
+    font-size: 21px;
+
+    overflow-y: scroll;
+
+}
+
+.radioSelect {
+
+    margin: 7px;
+    height: 15px;
+    width: 15px;
+    min-width: 15px;
+    min-height: 15px;
+    
+}
+
+.checklistLabel {
+
+    margin-top: 6px;
+
+    margin-bottom: 6px;
+}
 
 /* graph layout*/
 
@@ -176,6 +282,7 @@ body {
 .variablePosition {
     position: absolute;
 }
+
 
 /* Basics */
 

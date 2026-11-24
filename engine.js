@@ -10,9 +10,9 @@ let Constants = {
 
     CANVASSIDELENGTH: 700, //sidelength of graph canvas. Modify to your liking.
 
-    CANVASWIDTH: 700, //sidelength of graph canvas. Modify to your liking.
+    CANVASWIDTH: 575, //sidelength of graph canvas. Modify to your liking.
 
-    CANVASHEIGHT: 700, //sidelength of graph canvas. Modify to your liking.
+    CANVASHEIGHT: 575, //sidelength of graph canvas. Modify to your liking.
 
     BARSECTIONCONSTANT: 2, //Add 2 spacers on the side. DO NOT MODIFY!
 
@@ -57,9 +57,6 @@ const GraphDefaults = {
     H3FONTSIZE: 25,
 
 }
-
-
-
 
 
 const GRAPHCLASSES = {
@@ -121,6 +118,116 @@ const COLORCYCLE = [
   "cyan"
 
 ]; // IN ORDER TOO!!!
+
+let SUPPORTEDGRAPHS = [
+
+    "bar",
+    "scatterplot",
+    "pie",
+    "ogive",
+    "normalDistribution",
+    "histogram",
+    "dotPlot",
+    "boxPlot",
+    "line",
+    "frequencyPolygon",
+    "funnel",
+    "correlationHeatmap"
+
+];
+
+let GRAPHRAWINPUTS = [
+
+    ["radio", "radio", "none"],
+    ["radio", "radio", "radio"],
+    ["radio", "none", "none"],
+    ["radio", "text", "none"],
+    ["radio", "none", "none"],
+    ["radio", "text", "none"],
+    ["radio", "radio", "none"],
+    ["radio", "radio", "none"],
+    ["radio", "radio", "none"],
+    ["radio", "text", "none"],
+    ["radio", "none", "none"],
+    ["checkbox", "none", "none"]
+
+]
+
+let GRAPHRAWHEADERS = [
+
+    ["Category", "Stack On", "N/A"],
+    ["X Axis", "Y Axis", "Category"],
+    ["Category", "N/A", "N/A"],
+    ["Numbers", "Classes", "N/A"],
+    ["Numbers", "N/A", "N/A"],
+    ["Numbers", "Classes", "N/A"],
+    ["Category", "Numbers", "N/A"],
+    ["Category", "Numbers", "N/A"],
+    ["X Axis", "Y Axis", "N/A"],
+    ["Numbers", "Classes", "N/A"],
+    ["Category", "N/A", "N/A"],
+    ["Numbers (>1)", "N/A", "N/A"]
+
+
+
+
+
+]
+
+
+
+const SUPPORTEDGRAPHNAMES = dataSort([
+
+    "Bar",
+    "Scatterplot",
+    "Pie",
+    "Ogive",
+    "Normal Distribution",
+    "Histogram",
+    "Dot Plot",
+    "Box Plot",
+    "Line",
+    "Frequency Polygon",
+    "Funnel",
+    "Correlation Heatmap"
+
+], SUPPORTEDGRAPHS);
+
+dataSort([
+
+    "Bar",
+    "Scatterplot",
+    "Pie",
+    "Ogive",
+    "Normal Distribution",
+    "Histogram",
+    "Dot Plot",
+    "Box Plot",
+    "Line",
+    "Frequency Polygon",
+    "Funnel",
+    "Correlation Heatmap"
+
+], GRAPHRAWHEADERS)
+
+dataSort([
+
+    "Bar",
+    "Scatterplot",
+    "Pie",
+    "Ogive",
+    "Normal Distribution",
+    "Histogram",
+    "Dot Plot",
+    "Box Plot",
+    "Line",
+    "Frequency Polygon",
+    "Funnel",
+    "Correlation Heatmap"
+
+], GRAPHRAWINPUTS)
+
+//console.log(SUPPORTEDGRAPHS)
 
 
 // Window Management + Graphics Management
@@ -561,19 +668,38 @@ function makeGraph(xAlignment, yAlignment, id) {
 
     }
 
-}
-
-function destroyGraph(id) {
-
-    document.getElementById("graph"+id).remove(); //id is always No + graph number
+    successfulGraph = true;
 
 }
 
+function destroyGraph(id) { 
 
+    try{
+
+        document.getElementById("graph"+id).remove(); //id is always No + graph number
+
+        successfulGraphIds.splice(successfulGraphIds.indexOf(id), 1);
+        
+    } catch {
+        
+        
+    }
+
+}
+
+let successfulGraph = false;
+
+let successfulGraphIds = [""];
 
 // for 1 and 2 variable graphs
 
 function renderGraph(type, data1, data2="null", data3="null") { //logic + rendering
+
+    successfulGraph = false;
+
+    if (data1 === null || data1 == "null") return;
+
+    console.log(type, data1, data2, data3)
 
     switch (type) {
         case "bar":
@@ -616,6 +742,8 @@ function renderGraph(type, data1, data2="null", data3="null") { //logic + render
             console.log("Invalid graph type!");
             break;
     }
+
+    if (successfulGraph) successfulGraphIds.push("No"+(graphRenderedTimes-1));
 
 }
 
@@ -766,8 +894,6 @@ function barGraph(data1, data2) {
         
         document.getElementById(GRAPHCLASSES.xAxisTitle+ "Text" +myId).innerHTML = data1;
         
-        console.log(document.getElementById("graphNo0").style.height);
-        
         makeLegends(data2Names, myId);
         
         const graphDataDimensions = makeLinesY(data1Counts, myId, true);
@@ -778,6 +904,8 @@ function barGraph(data1, data2) {
     }
 
     if (Constants.CUSTOMNAME != "null") document.getElementById(GRAPHCLASSES.graphTitle+ "Text" +myId).innerHTML = Constants.CUSTOMNAME;  
+
+    
 
 }
 
@@ -1737,7 +1865,7 @@ function boxPlotGraph(data1, data2) {
 }
 
 
-function lineGraph(data2, data1) { //I accidentally swapped x and y while programming this...
+function lineGraph(data1, data2) { 
 
     const myId = "No" + graphRenderedTimes;
 
@@ -3754,9 +3882,12 @@ function dataSort(dataNames, dataNumbers = "null") {
     //console.log(isNumber);
     //console.log(sortedNames);
 
-    return;
+
+    return dataNames;
 
 }
+
+
 
 function reverseDataOrder(dataNames) {
 
@@ -3877,21 +4008,300 @@ function findWidthGraphScale() {
 //CODE TESTING 
 //##############################################
 
+
+
+function addLabelsToChecklist(names, valueNames, parentId, type) {
+
+    if (names.length != valueNames.length) return;
+
+    for (let i = 0; i < names.length; i++) {
+
+        const optionLabel = document.createElement("label");
+
+        optionLabel.className = "checklistLabel";
+
+        document.getElementById(parentId).append(optionLabel);
+
+        const optionInput = document.createElement("input");
+
+        optionInput.className = "radioSelect";
+
+        optionInput.type = type;
+
+        optionInput.name = parentId;
+
+        optionInput.value = valueNames[i];
+
+        optionInput.checked = false;
+
+        if (valueNames[i] == "null") {
+
+            optionInput.checked = true;
+
+        }
+
+        optionLabel.append(optionInput);
+        
+        optionLabel.append(names[i]);
+
+    }
+
+}
+
+names = ["Option 1", "Option 2"]
+
+
+
+
 setTargetDiv("testDiv")
 
-setSetting("RAW", false)
 
-setSetting("SORT", true)
+//renderGraph("bar", "Department")
 
-//setParentData(organizedDemoData);
 
-//renderGraph("normalDistribution", "Income")
 
-//renderGraph("correlationHeatmap", ["Ranking", "Income", "College Grade Average", "Reverse Ranking"])
 
-//renderGraph("scatterplot", "College Grade Average", "Income")
 
-renderGraph("boxPlot", "Department", "Income")
+//setInterval(returnValue, 1000)
+
+
+
+
+//###########################################
+//DEMO CODE
+//###########################################
+
+resizeWindow();
+
+setInterval(resizeWindow, 100)
+
+
+
+function returnValue(id) {
+
+    const form = document.getElementById(id);
+
+    const data = new FormData(form);
+
+    const selectedItem = data.get(id);
+
+    return selectedItem;
+
+}
+
+
+let parentDataKeys = Object.keys(parentData);
+
+parentDataKeys.splice(parentDataKeys.indexOf("parentItem"), 1);
+
+dataSort(parentDataKeys);
+
+
+
+let parentDataValues = [...parentDataKeys]
+
+parentDataValues.push("null");
+
+parentDataKeys.push("LEAVE EMPTY");
+
+let lastSelectedGraph = "null";
+
+
+let lastRenderedGraphId = "no0";
+
+let lastGraphType = "";
+
+
+
+
+
+function renderAfterFormChange() {
+    
+    const currentGraphType = returnValue("graphTypesChecklist");
+    
+    let currentData1 = returnValue("data1Checklist");
+    
+    let currentData2 = returnValue("data2Checklist");
+    
+    let currentData3 = returnValue("data3Checklist");
+    
+    if (lastGraphType != currentGraphType) {
+
+        currentData1 = "null";
+
+        currentData2 = "null";
+
+        currentData3 = "null";
+
+    }
+    
+    for (let i = 0; i < successfulGraphIds.length; i++) {
+        
+        destroyGraph(successfulGraphIds[i]);
+        
+    }
+    
+    const graphTypeId = SUPPORTEDGRAPHS.indexOf(currentGraphType);
+
+    for (let i = 0; i < GRAPHRAWINPUTS[graphTypeId].length; i++) {
+    
+        if (GRAPHRAWINPUTS[graphTypeId][i] == "checkbox") {
+        
+            const id = "data"+(i+1)+"Checklist"
+
+            const form = document.getElementById(id);
+
+            const data = new FormData(form);
+
+            const selectedItem = data.getAll(id);
+
+            
+            if (i == 0) currentData1 = selectedItem;
+
+            if (i == 1) currentData2 = selectedItem;
+
+            if (i == 2) currentData3 = selectedItem;
+
+        }
+        
+        if (GRAPHRAWINPUTS[graphTypeId][i] == "text") {
+
+            try {
+
+                if (i == 0) currentData1 = Number(currentData1);
+
+                if (i == 1) currentData2 = Number(currentData2);
+
+                if (i == 2) currentData3 = Number(currentData3);
+
+            } catch {
+
+                return;
+
+            }
+
+            
+        }
+
+    } 
+    
+
+    renderGraph(currentGraphType, currentData1, currentData2, currentData3)
+
+    console.log(successfulGraphIds)
+
+    for (let i = 0; i < successfulGraphIds.length; i++) {
+        try {
+
+            document.getElementById(GRAPHCLASSES.graphParent+(successfulGraphIds[i])).classList.remove("bordered");
+            console.log(GRAPHCLASSES.graphParent+(successfulGraphIds[i]))
+
+        } catch {
+
+
+        }
+
+    }
+
+    //resetDefaultLabels();
+
+
+    if (Constants.RAW && lastGraphType != currentGraphType) {
+
+        document.getElementById("data1Checklist").innerHTML = "";
+
+        document.getElementById("data2Checklist").innerHTML = "";
+
+        document.getElementById("data3Checklist").innerHTML = "";
+
+        for (let i = 0; i < GRAPHRAWINPUTS[graphTypeId].length; i++) {
+
+            document.getElementById("data"+(i+1)+"Checklist").innerHTML = "";
+        
+            document.getElementById("data"+(i+1)+"Title").innerHTML = GRAPHRAWHEADERS[graphTypeId][i];
+
+            //console.log(GRAPHRAWHEADERS[graphTypeId][i]);
+
+                if (GRAPHRAWINPUTS[graphTypeId][i] != "none") {
+
+                    addLabelsToChecklist(parentDataKeys, parentDataValues, ("data"+(i+1)+"Checklist"), GRAPHRAWINPUTS[graphTypeId][i])
+
+                    if (GRAPHRAWINPUTS[graphTypeId][i] == "text") {
+
+                        const optionInput = document.createElement("input");
+
+                        optionInput.className = "textInput";
+
+                        document.getElementById(("data"+(i+1)+"Checklist")).innerHTML = ""
+
+                        //optionInput.className = "radioSelect";
+
+                        optionInput.type = "text";
+
+                        optionInput.name = ("data"+(i+1)+"Checklist");
+
+                        document.getElementById("data"+(i+1)+"Checklist").appendChild(optionInput);
+
+                    }
+
+                }
+
+        }
+
+        lastGraphType = currentGraphType;
+
+    }
+
+
+
+
+}
+
+function resetLabels() {
+
+    document.getElementById("data1Checklist").innerHTML = "";
+
+    document.getElementById("data2Checklist").innerHTML = "";
+
+    document.getElementById("data3Checklist").innerHTML = "";
+
+} 
+
+resetLabels();
+
+addLabelsToChecklist(SUPPORTEDGRAPHNAMES, SUPPORTEDGRAPHS, "graphTypesChecklist", "radio")
+
+const graphTypesChecklist = document.getElementById("graphTypesChecklist");
+
+document.getElementById("graphTypesChecklist").addEventListener('change', renderAfterFormChange);
+
+document.getElementById("data1Checklist").addEventListener('change', renderAfterFormChange);
+
+document.getElementById("data2Checklist").addEventListener('change', renderAfterFormChange);
+
+document.getElementById("data3Checklist").addEventListener('change', renderAfterFormChange);
+
+
+
+
+
+
+console.log(GRAPHRAWINPUTS)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
