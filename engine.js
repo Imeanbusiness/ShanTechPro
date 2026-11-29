@@ -8,8 +8,6 @@ let Constants = {
 
     WINDOWRESIZEINTERVAL: 500, //Resize every 0.5 seconds
 
-    CANVASSIDELENGTH: 700, //sidelength of graph canvas. Modify to your liking.
-
     CANVASWIDTH: 575, //sidelength of graph canvas. Modify to your liking.
 
     CANVASHEIGHT: 575, //sidelength of graph canvas. Modify to your liking.
@@ -26,7 +24,7 @@ let Constants = {
 
     SORT: true, //true if data should be alphabetically sorted, or if it should be first come first serve.
 
-    RAW: true, //assumes the data is raw and counts each point if true. Is considered organized if false.
+    RAW: true, //assumes the data is raw and counts each point if true. Is considered processed if false.
 
     ADJUSTEDSCATTERPLOTS: true, //adjusts the first value on the scatterplot to be closer to the set minimum
 
@@ -49,6 +47,8 @@ const GraphDefaults = {
     DEFAULTXLABELSHEIGHT: 50,
 
     DEFAULTYLABELSWIDTH: 50,
+
+    GRAPHPADDING: 25,
 
     PFONTSIZE: 16,
 
@@ -155,6 +155,23 @@ let GRAPHRAWINPUTS = [
 
 ]
 
+let GRAPHPROCESSEDINPUTS = [
+
+    ["radio", "radio", "none"],
+    ["radio", "radio", "radio"],
+    ["radio", "none", "none"],
+    ["radio", "text", "none"],
+    ["radio", "none", "none"],
+    ["radio", "text", "none"],
+    ["radio", "radio", "none"],
+    ["radio", "radio", "none"],
+    ["radio", "radio", "none"],
+    ["radio", "text", "none"],
+    ["radio", "radio", "none"],
+    ["checkbox", "none", "none"]
+
+]
+
 let GRAPHRAWHEADERS = [
 
     ["Category", "Stack On", "N/A"],
@@ -168,6 +185,27 @@ let GRAPHRAWHEADERS = [
     ["X Axis", "Y Axis", "N/A"],
     ["Numbers", "Classes", "N/A"],
     ["Category", "N/A", "N/A"],
+    ["Numbers (>1)", "N/A", "N/A"]
+
+
+
+
+
+]
+
+let GRAPHPROCESSEDHEADERS = [
+
+    ["Category", "Counts", "N/A"],
+    ["X Axis", "Y Axis", "Category"],
+    ["Category", "Counts", "N/A"],
+    ["Numbers", "Classes", "N/A"],
+    ["Numbers", "N/A", "N/A"],
+    ["Numbers", "Classes", "N/A"],
+    ["Category", "Numbers", "N/A"],
+    ["Category", "Numbers", "N/A"],
+    ["X Axis", "Y Axis", "N/A"],
+    ["Numbers", "Classes", "N/A"],
+    ["Category", "Counts", "N/A"],
     ["Numbers (>1)", "N/A", "N/A"]
 
 
@@ -227,9 +265,42 @@ dataSort([
     "Funnel",
     "Correlation Heatmap"
 
+], GRAPHPROCESSEDHEADERS)
+
+dataSort([
+
+    "Bar",
+    "Scatterplot",
+    "Pie",
+    "Ogive",
+    "Normal Distribution",
+    "Histogram",
+    "Dot Plot",
+    "Box Plot",
+    "Line",
+    "Frequency Polygon",
+    "Funnel",
+    "Correlation Heatmap"
+
 ], GRAPHRAWINPUTS)
 
-//console.log(SUPPORTEDGRAPHS)
+dataSort([
+
+    "Bar",
+    "Scatterplot",
+    "Pie",
+    "Ogive",
+    "Normal Distribution",
+    "Histogram",
+    "Dot Plot",
+    "Box Plot",
+    "Line",
+    "Frequency Polygon",
+    "Funnel",
+    "Correlation Heatmap"
+
+], GRAPHPROCESSEDINPUTS)
+
 
 
 // Window Management + Graphics Management
@@ -286,7 +357,7 @@ function setGraphicsMode(mode) {
 }
 
 
-setGraphicsMode("medium");
+setGraphicsMode("ultra");
 
 
 
@@ -294,212 +365,70 @@ setGraphicsMode("medium");
 
 let demoData = {
 
-    parentItem : "Employee",
+    parentItem : "Student",
 
-    "Name": ["Adrian",
-            "Boris",
-            "Cherry",
-            "Dennis",
-            "Edith",
-            "Frank",
-            "George",
-            "Honey",
-            "Irene",
-            "Jeremy",
-            "Kat",
-            "Lenon",
-            "Mary",
-            "Nathan",
-            "Oscar",
-            "Poppy",
-            "Quinten",
-            "Rey",
-            "Shanvanth",
-            "Timmy",
-            "Ulysess",
-            "Victoria",
-            "Willbur",
-            "Xavier",
-            "Yvonne",
-            "Zachary"],
-    "Income": [91922,
-            104658,
-            49782,
-            80540,
-            49138,
-            60587,
-            136514,
-            114973,
-            101922,
-            63671,
-            43866,
-            71158,
-            62011,
-            71330,
-            54737,
-            67670,
-            85462,
-            69226,
-            144818,
-            62395,
-            73091,
-            46592,
-            95021,
-            111978,
-            41511,
-            63935],
-    "Department": ["Accounting",
-                "Management",
-                "Customer Support",
-                "Accounting",
-                "Management",
-                "Customer Support",
-                "Engineering",
-                "Customer Support",
-                "Accounting",
-                "Customer Support",
-                "Customer Support",
-                "Accounting",
-                "Management",
-                "Engineering",
-                "Accounting",
-                "Management",
-                "Accounting",
-                "Management",
-                "Engineering",
-                "Accounting",
-                "Management",
-                "Engineering",
-                "Accounting",
-                "Engineering",
-                "Accounting",
-                "Customer Support"],
-    "Approval of Congress": [4,
-                        3,
-                        3,
-                        7,
-                        4,
-                        8,
-                        3,
-                        7,
-                        2,
-                        10,
-                        10,
-                        4,
-                        10,
-                        8,
-                        6,
-                        7,
-                        7,
-                        5,
-                        9,
-                        4,
-                        9,
-                        2,
-                        1,
-                        5,
-                        6,
-                        6],
-    "Relationship Status": [
-        "Single",
-        "Dating",
-        "Married",
-        "Single",
-        "Dating",
-        "Single",
-        "Dating",
-        "Married",
-        "Married",
-        "Married",
-        "Married",
-        "Married",
-        "Married",
-        "Dating",
-        "Dating",
-        "Dating",
-        "Dating",
-        "Single",
-        "Single",
-        "Single",
-        "Single",
-        "Single",
-        "Single",
-        "Single",
-        "Single",
-        "Single"
-    ],
-    "Age": [54,
-                        33,
-                        32,
-                        45,
-                        27,
-                        57,
-                        42,
-                        43,
-                        36,
-                        24,
-                        55,
-                        46,
-                        21,
-                        38,
-                        34,
-                        52,
-                        60,
-                        26,
-                        29,
-                        39,
-                        49,
-                        47,
-                        36,
-                        32,
-                        23,
-                        25
-    ],
-    "Ranking": [1,
-        2,
-        3,
-        4,
-        5,
-        6, 
-        7, 
-        8, 
-        9, 
-        10, 
-        11, 
-        12, 
-        13, 
-        14, 
-        15, 
-        16, 
-        17, 
-        18, 
-        19, 
-        20, 
-        21, 
-        22, 
-        23, 
-        24, 
-        25, 
-        26],
+    "Name" : ["Gloria", "Terry", "Bill", "Cindy", "Maria", "Kayla", "Amalya", "Ava", "Ingrid", "Quinton", "Charles", "Faith", "Ursulla", "Howard", "Doris", "Natalie", "Eron", "Yvonne", "Oscar", "Zay", "Willis", "Boris", "Rainier", "Darren", "Serena", "Victor", "Perry", "Jeremy", "Leila", "Xavier"],
 
-    "Reverse Ranking": [26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1],
+    "Limits Test Score" : [20, 24, 21, 32, 49, 42, 38, 35, 38, 25, 49, 66, 40, 72, 70, 65, 68, 65, 99, 85, 88, 68, 89, 73, 97, 91, 97, 86, 97, 100],
 
-    "College Grade Average": [76, 54, 83, 61, 47, 78, 52, 70, 43, 68, 59, 45, 73, 40, 64, 51, 67, 38, 57, 46, 62, 36, 53, 44, 49, 39]
+    "Derivatives Test Score" : [8, 27, 20, 17, 26, 26, 42, 17, 40, 34, 37, 42, 46, 54, 68, 65, 62, 60, 75, 82, 68, 68, 70, 87, 76, 72, 100, 81, 88, 100],
+
+    "Integrals Test Score" : [15, 16, 23, 32, 25, 29, 40, 41, 31, 39, 36, 56, 61, 44, 60, 68, 66, 72, 61, 71, 89, 91, 85, 94, 87, 92, 86, 98, 100, 100],
+
+    "Infinite Series Test Score" : [26, 22, 35, 31, 35, 40, 25, 59, 49, 59, 42, 55, 72, 61, 55, 82, 85, 87, 55, 74, 76, 100, 92, 91, 85, 100, 75, 100, 100, 91],
+
+    "Days Missed" : [0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 5, 0, 0, 7, 5, 7, 0, 0, 0, 6, 0, 8, 5, 4, 0, 4, 0, 0, 10, 0],
+
+    "Average Test Score" : [18, 23, 25, 28, 34, 35, 37, 38, 40, 40, 41, 55, 55, 58, 64, 70, 71, 71, 73, 78, 81, 82, 84, 87, 87, 89, 90, 92, 97, 98],
+
+    "Work Ethic" : ["G", "G", "G", "G", "G", "G", "G", "B", "G", "G", "S", "G", "G", "S", "G", "B", "G", "G", "B", "B", "G", "S", "G", "G", "G", "G", "B", "G", "B", "G"],
+
+    "Grade" : [12, 12, 12, 10, 11, 10, 12, 12, 12, 12, 12, 10, 10, 12, 10, 12, 12, 11, 11, 10, 11, 11, 10, 11, 11, 12, 12, 11, 12, 12],
+
+    "Gender" : ["Female", "Male", "Male", "Female", "Female", "Female", "Female", "Female", "Female", "Male", "Male", "Female", "Female", "Male", "Female", "Female", "Female", "Male", "Male", "Male", "Male", "Male", "Male", "Female", "Male", "Male", "Female", "Male", "Female", "Male"],
+
+    "Age" : [17, 17, 17, 16, 17, 15, 18, 17, 18, 18, 18, 15, 16, 17, 15, 17, 17, 16, 16, 15, 17, 16, 15, 16, 16, 17, 17, 17, 18, 17],
+
+    "Assignments Missed" : [0, 2, 0, 0, 0, 0, 0, 0, 0, 3, 0, 1, 2, 3, 0, 0, 2, 0, 0, 0, 0, 0, 0, 3, 0, 0, 3, 0, 2, 0],
+
+    "Letter Grade" : ["F", "F", "F", "F", "F", "F", "F", "F", "F", "F", "F", "C-", "C-", "C-", "C", "C+", "C+", "C+", "B", "B", "B", "B", "B", "A", "A", "A", "A", "A", "A", "A"]
+
 }
 
-let organizedDemoData = {
+let processedDemoData = {
 
-    parentItem : "Employee",
+    
+    parentItem : "Student",
 
-    "Dpt.": ["Accounting", "Customer Support", "Engineering", "Management"],
+    "Name" : ["Gloria", "Terry", "Bill", "Cindy", "Maria", "Kayla", "Amalya", "Ava", "Ingrid", "Quinton", "Charles", "Faith", "Ursulla", "Howard", "Doris", "Natalie", "Eron", "Yvonne", "Oscar", "Zay", "Willis", "Boris", "Rainier", "Darren", "Serena", "Victor", "Perry", "Jeremy", "Leila", "Xavier"],
 
-    "Dpt. Count": [9, 6, 5, 6],
+    "Limits Test Score" : [20, 24, 21, 32, 49, 42, 38, 35, 38, 25, 49, 66, 40, 72, 70, 65, 68, 65, 99, 85, 88, 68, 89, 73, 97, 91, 97, 86, 97, 100],
 
-    "Median Income": [80000, 60000, 112000, 69000],
+    "Derivatives Test Score" : [8, 27, 20, 17, 26, 26, 42, 17, 40, 34, 37, 42, 46, 54, 68, 65, 62, 60, 75, 82, 68, 68, 70, 87, 76, 72, 100, 81, 88, 100],
 
-    "Change in Hours": [20, -10, 5, -15]
+    "Integrals Test Score" : [15, 16, 23, 32, 25, 29, 40, 41, 31, 39, 36, 56, 61, 44, 60, 68, 66, 72, 61, 71, 89, 91, 85, 94, 87, 92, 86, 98, 100, 100],
 
+    "Infinite Series Test Score" : [26, 22, 35, 31, 35, 40, 25, 59, 49, 59, 42, 55, 72, 61, 55, 82, 85, 87, 55, 74, 76, 100, 92, 91, 85, 100, 75, 100, 100, 91],
 
+    "Days Missed" : [0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 5, 0, 0, 7, 5, 7, 0, 0, 0, 6, 0, 8, 5, 4, 0, 4, 0, 0, 10, 0],
+
+    "Average Test Score" : [18, 23, 25, 28, 34, 35, 37, 38, 40, 40, 41, 55, 55, 58, 64, 70, 71, 71, 73, 78, 81, 82, 84, 87, 87, 89, 90, 92, 97, 98],
+
+    "Letter Grade" : ["A", "B", "C+", "C", "C-", "F"],
+
+    "Letter Grade Counts" : [7, 5, 3, 1, 3, 11],
+
+    "Grade" : [10, 11, 12],
+
+    "Grade Counts" : [7, 8, 15],
+
+    "Age" : [15, 16, 17, 18],
+
+    "Age Counts" : [5, 7, 13, 5],
+
+    "Gender" : ["Male", "Female"],
+
+    "Gender Counts" : [15, 15]
 
 }
 
@@ -560,6 +489,11 @@ function makeGraph(xAlignment, yAlignment, id) {
 
     graphParent.style.width = Constants.CANVASWIDTH + (Constants.CANVASWIDTH / GraphDefaults.SIDELENGTH) * (GraphDefaults.PARENTSIDELENGTH - GraphDefaults.SIDELENGTH) + "px";
 
+    graphParent.style.paddingTop = (GraphDefaults.GRAPHPADDING * (Constants.CANVASHEIGHT / GraphDefaults.SIDELENGTH)) + "px";
+    graphParent.style.paddingBottom = (GraphDefaults.GRAPHPADDING * (Constants.CANVASHEIGHT / GraphDefaults.SIDELENGTH)) + "px";
+    graphParent.style.paddingLeft = (GraphDefaults.GRAPHPADDING * (Constants.CANVASWIDTH / GraphDefaults.SIDELENGTH)) + "px";
+    graphParent.style.paddingRight = (GraphDefaults.GRAPHPADDING * (Constants.CANVASWIDTH / GraphDefaults.SIDELENGTH)) + "px";
+
     if (targetDiv == "body") document.body.appendChild(graphParent);
     else document.getElementById(targetDiv).appendChild(graphParent);
 
@@ -601,7 +535,6 @@ function makeGraph(xAlignment, yAlignment, id) {
 
                 graphItem.style.width = (GraphDefaults.DEFAULTYLABELSWIDTH * ((Constants.CANVASWIDTH + Constants.CANVASHEIGHT) / (GraphDefaults.SIDELENGTH * 2))) + "px";
 
-                //console.log((GraphDefaults.DEFAULTYLABELSWIDTH * (Constants.CANVASWIDTH / GraphDefaults.SIDELENGTH)))
 
             }
 
@@ -678,16 +611,22 @@ function makeGraph(xAlignment, yAlignment, id) {
 
 function destroyGraph(id) { 
 
-    try{
+    if (successfulGraphIds.includes(id)) {
 
-        document.getElementById("graph"+id).remove(); //id is always No + graph number
 
-        successfulGraphIds.splice(successfulGraphIds.indexOf(id), 1);
-        
-    } catch {
-        
-        
+        try{
+    
+            document.getElementById("graph"+id).remove(); //id is always No + graph number
+    
+            successfulGraphIds.splice(successfulGraphIds.indexOf(id), 1);
+            
+        } catch {
+            
+            
+        }
+
     }
+
 
 }
 
@@ -703,7 +642,6 @@ function renderGraph(type, data1, data2="null", data3="null") { //logic + render
 
     if (data1 === null || data1 == "null") return;
 
-    console.log(type, data1, data2, data3)
 
     switch (type) {
         case "bar":
@@ -743,7 +681,6 @@ function renderGraph(type, data1, data2="null", data3="null") { //logic + render
             correlationHeatmapGraph(data1);
             break;
         default:
-            console.log("Invalid graph type!");
             break;
     }
 
@@ -797,8 +734,6 @@ function barGraph(data1, data2) {
         
         let graphName = parentData.parentItem + " Count vs " + data1;
 
-        //console.log(calculateBarWidth(data1Names.length));
-
         const graphSections = calculateBarWidth(data1Names.length);
 
         makeGraph("center", "end", myId);
@@ -820,13 +755,10 @@ function barGraph(data1, data2) {
 
         const graphDataDimensions = makeLinesY(data1Counts, myId);
 
-        //console.log(graphDataDimensions)
-
         makeBars(myId, graphDataDimensions[0], graphDataDimensions[1], graphSections, data1Counts, data1Names);
     } else {
 
         if (verifyData(parentData, data2) == false) {
-            //console.log("Non existent data!"); 
             return;
         }
 
@@ -913,7 +845,7 @@ function barGraph(data1, data2) {
 
 }
 
-function scatterplotGraph(data1, data2, data3) {
+function scatterplotGraph(data2, data1 , data3) {
 
     const myId = "No"+graphRenderedTimes;
     
@@ -959,13 +891,11 @@ function scatterplotGraph(data1, data2, data3) {
 
     //draw points next and finish up
 
-    //console.log(calculateCorrelationCoefficient(data1Names, data2Names));
 
     const yRange = maxY[0] - maxY[1];
 
     const xRange = maxX[0] - maxX[1];
 
-    //console.log(xRange)
     
     let colorCycle = 0;
 
@@ -997,15 +927,12 @@ function scatterplotGraph(data1, data2, data3) {
 
         let slope = (calculateCorrelationCoefficient(data2Names, data1Names) * ((calculateStandardDeviation(data1Names) / maxY[0]) / (calculateStandardDeviation(data2Names) / maxX[0])));
     
-        console.log(calculateStandardDeviation(data1Names), calculateStandardDeviation(data2Names))
-    
         if ((calculateStandardDeviation(data1Names) / maxY[0]) / (calculateStandardDeviation(data2Names) / maxX[0]) > 1) {
     
             slope = 1 / (calculateCorrelationCoefficient(data2Names, data1Names) * ((calculateStandardDeviation(data2Names) / maxX[0]) / (calculateStandardDeviation(data1Names) / maxY[0])));
     
         }
     
-        console.log(slope);
     
         xMean = sumData(data2Names) / data2Names.length;
     
@@ -1013,11 +940,9 @@ function scatterplotGraph(data1, data2, data3) {
     
         const lineStartingY = ((yMean - maxY[1]) / maxY[0] - slope * (xMean - maxX[1]) / maxX[0]) * Constants.CANVASHEIGHT; //yi + M(-xi)
     
-        //console.log(lineStartingY)
     
         const lineEndingY = (slope * ((maxX[0] - xMean + maxX[1]) / maxX[0]) + (yMean - maxY[1]) / maxY[0]) * Constants.CANVASHEIGHT; //yi + M(maxX-xi)
     
-        //console.log(lineEndingY);
     
         let differenceY = lineEndingY - lineStartingY //maxX[1] is ALWAYS 0 on this kind of scatterplot.
     
@@ -1026,8 +951,6 @@ function scatterplotGraph(data1, data2, data3) {
         const rotationAngle = -Math.atan(differenceY / Constants.CANVASWIDTH);
         
         const lineLength = Math.sqrt(differenceY ** 2 + Constants.CANVASWIDTH ** 2); // makes sure correlation line always fits.
-    
-        console.log(lineLength)
     
         const correlationLine = document.createElement("div");
     
@@ -1107,8 +1030,6 @@ function pieGraph(data1, data2) {
 
     }
 
-    console.log(data1Names, data1Counts)
-
     dataSort(data1Names, data1Counts);
 
     const data1Total = sumData(data1Counts);
@@ -1181,8 +1102,6 @@ function pieGraph(data1, data2) {
     `
 
     document.getElementById("graph"+myId).style.justifyContent = "center";
-
-    console.log(document.getElementById("graph"+myId).style.gridTemplate)
 
     //document.getElementById(GRAPHCLASSES.yAxisTitle+ "Text" +myId).innerHTML = parentData.parentItem;
 
@@ -1261,7 +1180,6 @@ function ogiveGraph(data1, data2) {
 
                 if (data1Names[j] >= classNames[i-2] && data1Names[j] < classNames[i-1]) {
                     currentCount+=data1Counts[j];
-                    //console.log(data1Names[j]);
                 }
 
             } catch {
@@ -1333,9 +1251,7 @@ function ogiveGraph(data1, data2) {
 
             newLine.style.width = Math.sqrt(dx*dx + dy*dy) + "px";
 
-            //console.log(lastX, lastY)
 
-            //console.log(dx, dy);
 
             const rotationFactor = -Math.atan((dy) / (dx)) * (180 / Math.PI);
 
@@ -1383,9 +1299,6 @@ function normalDistributionGraph(data1) {
 
     
     const standardDeviation = parseFloat(calculateStandardDeviation(data1Names).toPrecision(Constants.SIGFIGCONSTANT));
-    
-    console.log("Average: " +average)
-    console.log("SD: "+standardDeviation)
 
     const xAxisLines = Constants.DISTRIBUTIONZVALUES * 2;
 
@@ -1404,8 +1317,6 @@ function normalDistributionGraph(data1) {
     const maxX = (average + standardDeviation * 4).toFixed(2);
 
     const minX = (average - standardDeviation * 4).toFixed(2);
-
-    console.log(minX, maxX);
 
 
     const graphDimensions = normalDistributionLines(paramY, [minX, maxX], myId, xAxisLines);
@@ -1462,11 +1373,8 @@ function normalDistributionGraph(data1) {
 
         document.getElementById(GRAPHCLASSES.graphCanvas+myId).appendChild(line);
         
-        //console.log(Math.sqrt( (dy ** 2) + (dx ** 2) ))
 
     }
-
-    console.log(data1Names.length)
 
     if (Constants.CUSTOMNAME != "null") document.getElementById(GRAPHCLASSES.graphTitle+ "Text" +myId).innerHTML = Constants.CUSTOMNAME;  
 
@@ -1499,8 +1407,6 @@ function histogramGraph(data1, data2) {
 
     const minValue = Math.min(...data1Names);
 
-    console.log(maxValue)
-
     const classWidth = (maxValue - minValue) / data2;
 
     let classNames = [];
@@ -1526,9 +1432,6 @@ function histogramGraph(data1, data2) {
         //if (i == 0) classCount[0] = 1;
 
         for (let j = 0; j < parentData[data1].length; j++) {
-            //console.log(data1Names[j])
-
-            console.log(lowerLimit)
 
             if (parentData[data1][j] >= lowerLimit && parentData[data1][j] < upperLimit) {
 
@@ -1536,10 +1439,7 @@ function histogramGraph(data1, data2) {
                 classCount[i]++;
             }
         }
-        console.log(classCount)
     }
-
-    console.log(classNames);
 
     const interval = Math.round(classNames[1] - classNames[0]);
 
@@ -1555,7 +1455,6 @@ function histogramGraph(data1, data2) {
 
     const graphDataDimensions = makeLinesY(classCount, myId, true);
 
-    //console.log(graphDataDimensions)
 
     makeBars(myId, graphDataDimensions[0], graphDataDimensions[1], graphSections, classCount, classNames);
 
@@ -1706,9 +1605,6 @@ function boxPlotGraph(data1, data2) {
 
     }
 
-    console.log(data1Arrays);
-
-    //console.log(data1Medians);
 
     const maxValue = Math.max(...parentData[data2]);
 
@@ -1728,11 +1624,8 @@ function boxPlotGraph(data1, data2) {
 
     const sectionYAxisSize = (maxMinY[0] - maxMinY[1]);
 
-    console.log("sectionYAxisSize", sectionYAxisSize)
-
     const graphSectionSize = (Constants.CANVASWIDTH / (data1Names.length + 1))
 
-    //console.log(graphSectionSize)
 
     let colorCycle = 0
 
@@ -1878,7 +1771,6 @@ function lineGraph(data1, data2) {
     
     if (!verifyData(parentData, data1) || !verifyInt(parentData[data1])) return;
     
-    console.log("hi")
     
     const graphName = parentData.parentItem + " Count vs " + data1;
 
@@ -1993,9 +1885,7 @@ function lineGraph(data1, data2) {
 
             newLine.style.width = Math.sqrt(dx*dx + dy*dy) + "px";
 
-            //console.log(lastX, lastY)
 
-            //console.log(dx, dy);
 
             const rotationFactor = -Math.atan((dy) / (dx)) * (180 / Math.PI);
 
@@ -2102,7 +1992,6 @@ function frequencyPolygonGraph(data1, data2) {
 
                 if (data1Names[j] >= classNames[i-2] && data1Names[j] < classNames[i-1]) {
                     currentCount+=data1Counts[j];
-                    console.log(data1Names[j]);
                 }
 
             } catch {
@@ -2174,9 +2063,7 @@ function frequencyPolygonGraph(data1, data2) {
 
             newLine.style.width = Math.sqrt(dx*dx + dy*dy) + "px";
 
-            //console.log(lastX, lastY)
 
-            //console.log(dx, dy);
 
             const rotationFactor = -Math.atan((dy) / (dx)) * (180 / Math.PI);
 
@@ -2252,7 +2139,7 @@ function funnelGraph(data1, data2) {
 
     const dataMax = data1Counts[0];
 
-    const widthFactor = Constants.CANVASWIDTH * 0.8 / dataMax; 
+    const widthFactor = Constants.CANVASWIDTH * 0.9 / dataMax; 
 
     const heightFactor = Constants.CANVASHEIGHT * 0.8 / data1Counts.length;
 
@@ -2279,7 +2166,6 @@ function funnelGraph(data1, data2) {
 
         //funnelBar.style.left = (Constants.CANVASWIDTH / 2) + "px"; //dead center of the canvas.
 
-        console.log(0.8 * ((data1Counts.length - 1 - i) / (data1Counts.length - 1)) * Constants.CANVASHEIGHT);
 
         if (!(i == data1Counts.length - 1)) { //last item
 
@@ -2306,13 +2192,13 @@ function funnelGraph(data1, data2) {
 
         leftTriangle.style.borderStyle = "solid";
 
-        leftTriangle.style.borderWidth = heightFactor + 1 + "px 0 0 "+ neededDifference+"px";
+        leftTriangle.style.borderWidth = (heightFactor + 1* find2DGraphScale()) + "px 0 0 "+ (neededDifference+4* find2DGraphScale())+"px";
 
         leftTriangle.style.borderColor = COLORCYCLE[colorCycle] +" transparent transparent transparent";
 
-        leftTriangle.style.right = ((currentWidth - 2 * neededDifference) / 2) + (Constants.CANVASWIDTH / 2) - 0.8 + "px"; // -0.4 connects them.
+        leftTriangle.style.right = ((currentWidth - 2 * neededDifference) / 2) + (Constants.CANVASWIDTH / 2)-(1.5 * find2DGraphScale()) + "px"; // -0.4 connects them.
 
-        leftTriangle.style.bottom = ((0.8 * Constants.CANVASHEIGHT - heightFactor / 2) - heightFactor * i)-1 + "px";
+        leftTriangle.style.bottom = ((0.9 * Constants.CANVASHEIGHT - heightFactor) - heightFactor * i) + "px";
 
         document.getElementById(GRAPHCLASSES.graphCanvas+myId).appendChild(leftTriangle)
 
@@ -2326,19 +2212,19 @@ function funnelGraph(data1, data2) {
 
         rightTriangle.style.borderStyle = "solid";
 
-        rightTriangle.style.borderWidth = heightFactor + 1 + "px " + neededDifference +"px 0 0";
+        rightTriangle.style.borderWidth = (heightFactor + 1* find2DGraphScale()) + "px " + (neededDifference+4* find2DGraphScale()) +"px 0 0";
 
         rightTriangle.style.borderColor = COLORCYCLE[colorCycle] +" transparent transparent transparent";
 
-        rightTriangle.style.left = ((currentWidth - 2 * neededDifference) / 2) + (Constants.CANVASWIDTH / 2) - 0.8 + "px"; // -1 connects them.
+        rightTriangle.style.left = ((currentWidth - 2 * neededDifference) / 2) + (Constants.CANVASWIDTH / 2)-(1.5 * find2DGraphScale()) + "px"; // -1 connects them.
 
-        rightTriangle.style.bottom = ((0.8 * Constants.CANVASHEIGHT - heightFactor / 2) - heightFactor * i)-1 + "px";
+        rightTriangle.style.bottom = ((0.9 * Constants.CANVASHEIGHT - heightFactor) - heightFactor * i) + "px";
 
         document.getElementById(GRAPHCLASSES.graphCanvas+myId).appendChild(rightTriangle)
 
         lastDifference = neededDifference;
 
-        funnelBar.style.bottom = ((0.8 * Constants.CANVASHEIGHT - heightFactor / 2) - heightFactor * i) + "px"; //80% range. 10% is half of 20%.
+        funnelBar.style.bottom = ((0.9 * Constants.CANVASHEIGHT - heightFactor) - heightFactor * i) + "px"; //90% range. 10% is half of 20%.
 
         funnelBar.innerHTML = data1Counts[i];
 
@@ -2399,9 +2285,7 @@ function correlationHeatmapGraph(data1) {
 
     dataSort(data1Names, data1Data);
 
-    console.log(data1Names);
 
-    console.log(data1Data);
 
     makeGraph("end", "end", myId);
 
@@ -2421,7 +2305,6 @@ function correlationHeatmapGraph(data1) {
 
             const currentCorrelation = roundToify(calculateCorrelationCoefficient(currentData, data1Data[j]));
 
-            console.log(currentCorrelation);
 
             const box = document.createElement("div");
 
@@ -2612,7 +2495,6 @@ function makeLegends(dataNames, id) {
     
     legend.style.fontSize = (Math.min(GraphDefaults.PFONTSIZE, GraphDefaults.PFONTSIZE * 12 / (Math.max(1, (dataNames.length - 4)))) * ((Constants.CANVASWIDTH + Constants.CANVASHEIGHT) / (GraphDefaults.SIDELENGTH * 2)))+"px";
 
-    console.log(Math.min(GraphDefaults.PFONTSIZE, GraphDefaults.PFONTSIZE * 12 / ((dataNames.length / 4))) * ((Constants.CANVASWIDTH + Constants.CANVASHEIGHT) / (GraphDefaults.SIDELENGTH * 2)))
 
     document.getElementById(GRAPHCLASSES.xAxisTitle+id).style.display= "grid";
     document.getElementById(GRAPHCLASSES.xAxisTitle+id).style.gridTemplateColumns = Constants.CANVASWIDTH + "px";
@@ -2658,6 +2540,7 @@ function makeBars(id, range, startingValue, graphSections, graphData1, graphData
 
     const spacerWidth = graphSections[0];
 
+
     function makeBarSpacers(width, left, canvasID) {
 
         const spacer = document.createElement("div")
@@ -2677,10 +2560,13 @@ function makeBars(id, range, startingValue, graphSections, graphData1, graphData
 
         bar.className = "variablePosition"
 
+        if ((graphSections[0] != graphSections[1])) {
+            bar.style.borderLeft = "solid black 1px";
+        }
         bar.style.width = width+"px";
         bar.style.height = Constants.CANVASHEIGHT * ((data - dataStartingValue)/ dataRange) + "px"
 
-        bar.style.height = Math.abs(Constants.CANVASHEIGHT * data / dataRange)+"px";
+        //bar.style.height = Math.abs(Constants.CANVASHEIGHT * data / dataRange)+"px";
 
         
 
@@ -2692,19 +2578,17 @@ function makeBars(id, range, startingValue, graphSections, graphData1, graphData
 
                 bar.style.top = Constants.CANVASHEIGHT * (1 - Math.abs(dataStartingValue) / dataRange) + "px";
 
-                console.log(-(dataStartingValue / dataRange))
 
             } else {
 
                 bar.style.bottom = Constants.CANVASHEIGHT * (Math.abs(dataStartingValue) / dataRange) + "px";
 
-                console.log(-(dataStartingValue / dataRange))
 
             }
             
         }
 
-        //console.log((data - dataStartingValue)/ dataRange);
+    
         bar.style.left = left+"px";
         bar.style.backgroundColor = color;
         
@@ -2755,7 +2639,7 @@ function makeBars(id, range, startingValue, graphSections, graphData1, graphData
 
                     bottomValue += Constants.CANVASHEIGHT * ((item2)/ range);
 
-                    if (spacerWidth != 0) colorCycle = colorCycleCheck(colorCycle);
+                    if (graphSections[0] == graphSections[1]) colorCycle = colorCycleCheck(colorCycle);
 
                 }
 
@@ -2774,7 +2658,6 @@ function makeBars(id, range, startingValue, graphSections, graphData1, graphData
             labelDiv.id = "xAxisLabel"+id+"Bar"+dataID;
 
             if ((Math.min(15, 150 / ((graphSections.length - 4)/2.2))) < 9) {
-                //console.log("hey")
                 labelDiv.style.overflowWrap = "break-word";
                 labelDiv.style.wordBreak = "break-all";
             }
@@ -2788,7 +2671,11 @@ function makeBars(id, range, startingValue, graphSections, graphData1, graphData
             
             document.getElementById("xAxisLabel"+id+"Bar"+dataID).appendChild(label);
 
-            colorCycle = colorCycleCheck(colorCycle);
+            if (graphSections[0] == graphSections[1]) {
+
+                colorCycle = colorCycleCheck(colorCycle);
+
+            }
             dataID++;
 
         }
@@ -2841,7 +2728,6 @@ function normalDistributionLines(paramY, paramX,  id, xAxisLines) {
 
     let startValueY  = paramY[0];
     let maxValue = paramY[1] / 2;
-    //console.log(startValue);
 
     let lineInterval = Math.round(((maxValue - startValueY)/ 6), 1);
 
@@ -2888,12 +2774,10 @@ function normalDistributionLines(paramY, paramX,  id, xAxisLines) {
 
     maxValue = parseFloat(paramX[1]);
 
-    //console.log(startValue);
 
 
     const interval = sigFigify(((maxValue - startValue) / linesX));
 
-    console.log(interval);
 
     //if (minValue > 0 && startValue <0) startValue = 0;
 
@@ -2988,7 +2872,6 @@ function ogiveLines(classCount, itemCount,  id) {
     let startValue  = 0;
     let maxValue = itemCount;
     let minValue = 0;
-    //console.log(startValue);
 
     const lineInterval = Math.ceil((maxValue - startValue)/ 9);
 
@@ -3026,7 +2909,6 @@ function ogiveLines(classCount, itemCount,  id) {
     maxValue = Math.max(...classCount);
     minValue = Math.min(...classCount);
 
-    //console.log(startValue);
 
 
     const interval = sigFigify((classCount[1] - classCount[0]));
@@ -3053,7 +2935,7 @@ function ogiveLines(classCount, itemCount,  id) {
         newLabel.style.fontSize = fontSize+"px";
         newLabel.style.transform = "translateX(-50%)";
 
-        if (i==0) newLabel.innerHTML = (startValue);
+        if (i==0) newLabel.innerHTML = sigFigify(startValue);
 
         document.getElementById(GRAPHCLASSES.xAxisLabels+id).appendChild(newLabel);
 
@@ -3089,10 +2971,9 @@ function frequencyPolygonLines(classCount, itemNames, itemCounts,  id) {
     let maxValue = Math.max(...classCount);
     let minValue = Math.min(...classCount);
 
-    //console.log(startValue);
 
 
-    const interval = parseFloat((classCount[1] - classCount[0]).toPrecision(Constants.SIGFIGCONSTANT));
+    const interval = sigFigify((classCount[1] - classCount[0]));
     
     startValue = minValue - interval;
 
@@ -3116,7 +2997,7 @@ function frequencyPolygonLines(classCount, itemNames, itemCounts,  id) {
         newLabel.style.fontSize = fontSize+"px";
         newLabel.style.transform = "translateX(-50%)";
 
-        if (i==0) newLabel.innerHTML = (startValue);
+        if (i==0) newLabel.innerHTML = sigFigify(startValue);
 
         document.getElementById(GRAPHCLASSES.xAxisLabels+id).appendChild(newLabel);
 
@@ -3174,7 +3055,6 @@ function frequencyPolygonLines(classCount, itemNames, itemCounts,  id) {
     }
 
     
-    //console.log(startValue);
 
     const lineInterval = Math.ceil((maxValue - startValue)/ 9);
 
@@ -3328,20 +3208,21 @@ function funnelGraphLabels(dataNames, id) {
 
         labelDiv.className = "variablePosition";
 
-        labelDiv.style.width =  0.8 * GraphDefaults.DEFAULTYLABELSWIDTH * (Constants.CANVASWIDTH / GraphDefaults.SIDELENGTH)+"px"; //slightly more headroom with the 0.8
+        labelDiv.style.width =  0.9 * GraphDefaults.DEFAULTYLABELSWIDTH * (Constants.CANVASWIDTH / GraphDefaults.SIDELENGTH)+"px"; //slightly more headroom with the 0.9
 
         labelDiv.style.height = ((0.8 * Constants.CANVASHEIGHT) / dataNames.length)+"px";
 
-        labelDiv.style.bottom = ((0.8 * Constants.CANVASHEIGHT - heightFactor / 2) - heightFactor * i) + "px"
+        labelDiv.style.bottom = ((0.9 * Constants.CANVASHEIGHT - heightFactor) - heightFactor * i) + "px"
 
         labelDiv.innerHTML = dataNames[i];
+
+        //labelDiv.style.transform = "translateY(25%)";
 
         labelDiv.style.fontSize = (GraphDefaults.PFONTSIZE * (Constants.CANVASWIDTH / GraphDefaults.SIDELENGTH)) + "px";
 
         labelDiv.style.textAlign = "right";
 
         if ((dataNames[i].length) > 15) {
-            console.log("hey")
             labelDiv.style.overflowWrap = "break-word";
             //labelDiv.style.wordBreak = "break-all";
         }
@@ -3459,7 +3340,6 @@ function verifyInt(dataArray) {
         try {
 
             filler = dataArray[i] / 1;
-            //console.log(filler);
 
             if (Number.isNaN(filler)) {
                 return false;
@@ -3550,8 +3430,6 @@ function makeLinesY(dataCounts, id, isData2=false, type="normal") {
 
     
 
-    console.log(startValue);
-    //console.log(startValue);
 
     if (type == "scatter" && Constants.ADJUSTEDSCATTERPLOTS) {
 
@@ -3574,7 +3452,6 @@ function makeLinesY(dataCounts, id, isData2=false, type="normal") {
         startValue = 1.1 * minValue; 
         
         lineInterval = Math.ceil(((maxValue - startValue)/ (lines - 2)));
-        console.log(lineInterval);
         
         let newMaximum = lineInterval * lines;
 
@@ -3594,11 +3471,9 @@ function makeLinesY(dataCounts, id, isData2=false, type="normal") {
 
         const amountToAdd = (-(lessThanZero));
 
-        console.log(lessThanZero)
 
         if (i > 2) lineInterval += ((amountToAdd) / (i-2));
 
-        console.log(lineInterval);
 
     }
 
@@ -3684,7 +3559,6 @@ function makeCustomLabelsY(dataNames, id) {
         newLabel.style.fontSize = Math.min(GraphDefaults.PFONTSIZE, 5 * GraphDefaults.PFONTSIZE / dataNames.length) * ((Constants.CANVASWIDTH + Constants.CANVASHEIGHT) / (GraphDefaults.SIDELENGTH * 2)) + "px";
 
         if ((dataNames[i].length) > 15) {
-            console.log("hey")
             newLabel.style.overflowWrap = "break-word";
             //newLabel.style.wordBreak = "break-all";
         }
@@ -3705,7 +3579,6 @@ function makeDistributedLinesY(dataCounts, id) {
     
     startValue = minValue;
 
-    //console.log(startValue);
 
     lineInterval = Math.ceil(((maxValue - startValue)/ (lines - 2)));
 
@@ -3773,7 +3646,6 @@ function makeLinesX(dataCounts, id, isData2=false, type="normal") {
 
     }
 
-    //console.log(startValue);
 
     lineInterval = sigFigify((maxValue - startValue)/ 9);
 
@@ -3795,7 +3667,6 @@ function makeLinesX(dataCounts, id, isData2=false, type="normal") {
         startValue = 1.1 * minValue; 
         
         lineInterval = Math.ceil(((maxValue - startValue)/ (lines - 2)));
-        console.log(lineInterval);
         
         let newMaximum = lineInterval * lines;
 
@@ -3815,11 +3686,9 @@ function makeLinesX(dataCounts, id, isData2=false, type="normal") {
 
         const amountToAdd = (-(lessThanZero));
 
-        console.log(lessThanZero)
 
         if (i > 2) lineInterval += ((amountToAdd) / (i-2));
 
-        console.log(lineInterval);
 
     }
 
@@ -3915,7 +3784,6 @@ function makeCustomLabelsX(dataNames, id) {
         newLabel.style.fontSize = Math.min(GraphDefaults.PFONTSIZE, 5 * GraphDefaults.PFONTSIZE / dataNames.length) * ((Constants.CANVASWIDTH + Constants.CANVASHEIGHT) / (GraphDefaults.SIDELENGTH * 2)) + "px";
 
         if ((dataNames[i].length) > 15) {
-            console.log("hey")
             newLabel.style.overflowWrap = "break-word";
             //newLabel.style.wordBreak = "break-all";
         }
@@ -3943,7 +3811,6 @@ function dataSort(dataNames, dataNumbers = "null") {
         try {
 
             filler = sortedNames[i] / 1;
-            //console.log(filler);
 
             if (Number.isNaN(filler)) {
                 isNumber = false;
@@ -3983,8 +3850,7 @@ function dataSort(dataNames, dataNumbers = "null") {
  
 
 
-    //console.log(isNumber);
-    //console.log(sortedNames);
+
 
 
     return dataNames;
@@ -4108,8 +3974,25 @@ function findWidthGraphScale() {
 
 }
 
+function setGraphWidth(width) {
 
+    const defaultFactor = GraphDefaults.GRAPHPADDING / GraphDefaults.PARENTSIDELENGTH;
 
+    const padding = width * defaultFactor;
+
+    Constants.CANVASWIDTH = GraphDefaults.SIDELENGTH * (width - 2 * padding) / GraphDefaults.PARENTSIDELENGTH;
+
+}
+
+function setGraphHeight(height) {
+
+    const defaultFactor = GraphDefaults.GRAPHPADDING / GraphDefaults.PARENTSIDELENGTH;
+
+    const padding = height * defaultFactor;
+
+    Constants.CANVASHEIGHT = GraphDefaults.SIDELENGTH * (height - 2 * padding) / GraphDefaults.PARENTSIDELENGTH;
+
+}
 
 
 //##############################################
@@ -4221,9 +4104,64 @@ let lastGraphType = "";
 
 
 
+let demoDataRaw = true;
+
+
+function switchDemoData() {
+
+    if (demoDataRaw) {
+        
+        setParentData(processedDemoData);
+
+        setSetting("RAW", false)
+
+    } else {
+
+        setParentData(demoData);
+
+        setSetting("RAW", true)
+
+    }
+
+    parentDataKeys = Object.keys(parentData);
+
+    parentDataKeys.splice(parentDataKeys.indexOf("parentItem"), 1);
+
+    dataSort(parentDataKeys);
+
+    parentDataValues = [...parentDataKeys]
+
+    parentDataValues.push("null");
+
+    parentDataKeys.push("LEAVE EMPTY");
+
+    demoDataRaw = !demoDataRaw;
+
+    resetLabels();
+
+}
+
+
+
 
 
 function renderAfterFormChange() {
+
+    let INPUTS = [];
+
+    let HEADERS = []
+
+    if (demoDataRaw) {
+
+        INPUTS = [...GRAPHRAWINPUTS]
+        HEADERS = [...GRAPHRAWHEADERS]
+
+    } else {
+
+        INPUTS = [...GRAPHPROCESSEDINPUTS]
+        HEADERS = [...GRAPHPROCESSEDHEADERS]
+
+    }
     
     const currentGraphType = returnValue("graphTypesChecklist");
     
@@ -4251,9 +4189,9 @@ function renderAfterFormChange() {
     
     const graphTypeId = SUPPORTEDGRAPHS.indexOf(currentGraphType);
 
-    for (let i = 0; i < GRAPHRAWINPUTS[graphTypeId].length; i++) {
+    for (let i = 0; i < INPUTS[graphTypeId].length; i++) {
     
-        if (GRAPHRAWINPUTS[graphTypeId][i] == "checkbox") {
+        if (INPUTS[graphTypeId][i] == "checkbox") {
         
             const id = "data"+(i+1)+"Checklist"
 
@@ -4272,7 +4210,7 @@ function renderAfterFormChange() {
 
         }
         
-        if (GRAPHRAWINPUTS[graphTypeId][i] == "text") {
+        if (INPUTS[graphTypeId][i] == "text") {
 
             try {
 
@@ -4296,13 +4234,10 @@ function renderAfterFormChange() {
 
     renderGraph(currentGraphType, currentData1, currentData2, currentData3)
 
-    console.log(successfulGraphIds)
-
     for (let i = 0; i < successfulGraphIds.length; i++) {
         try {
 
-            document.getElementById(GRAPHCLASSES.graphParent+(successfulGraphIds[i])).classList.remove("bordered");
-            console.log(GRAPHCLASSES.graphParent+(successfulGraphIds[i]))
+            document.getElementById(GRAPHCLASSES.graphParent+(successfulGraphIds[i])).classList.remove("bordered"); 
 
         } catch {
 
@@ -4311,10 +4246,9 @@ function renderAfterFormChange() {
 
     }
 
-    //resetDefaultLabels();
-
-
-    if (Constants.RAW && lastGraphType != currentGraphType) {
+    //resetDefaultLabels(); 
+    
+    if (lastGraphType != currentGraphType) {
 
         document.getElementById("data1Checklist").innerHTML = "";
 
@@ -4322,19 +4256,19 @@ function renderAfterFormChange() {
 
         document.getElementById("data3Checklist").innerHTML = "";
 
-        for (let i = 0; i < GRAPHRAWINPUTS[graphTypeId].length; i++) {
+        for (let i = 0; i < INPUTS[graphTypeId].length; i++) {
 
             document.getElementById("data"+(i+1)+"Checklist").innerHTML = "";
         
-            document.getElementById("data"+(i+1)+"Title").innerHTML = GRAPHRAWHEADERS[graphTypeId][i];
+            document.getElementById("data"+(i+1)+"Title").innerHTML = HEADERS[graphTypeId][i];
 
-            //console.log(GRAPHRAWHEADERS[graphTypeId][i]);
 
-                if (GRAPHRAWINPUTS[graphTypeId][i] != "none") {
 
-                    addLabelsToChecklist(parentDataKeys, parentDataValues, ("data"+(i+1)+"Checklist"), GRAPHRAWINPUTS[graphTypeId][i])
+                if (INPUTS[graphTypeId][i] != "none") {
 
-                    if (GRAPHRAWINPUTS[graphTypeId][i] == "text") {
+                    addLabelsToChecklist(parentDataKeys, parentDataValues, ("data"+(i+1)+"Checklist"), INPUTS[graphTypeId][i])
+
+                    if (INPUTS[graphTypeId][i] == "text") {
 
                         const optionInput = document.createElement("input");
 
@@ -4381,20 +4315,51 @@ addLabelsToChecklist(SUPPORTEDGRAPHNAMES, SUPPORTEDGRAPHS, "graphTypesChecklist"
 
 const graphTypesChecklist = document.getElementById("graphTypesChecklist");
 
-document.getElementById("graphTypesChecklist").addEventListener('change', renderAfterFormChange);
+document.getElementById("graphTypesChecklist").addEventListener('change', (event) => {
+    event.preventDefault();
+    renderAfterFormChange();
+});
 
-document.getElementById("data1Checklist").addEventListener('change', renderAfterFormChange);
+document.getElementById("data1Checklist").addEventListener('change', (event) => {
+    event.preventDefault();
+    renderAfterFormChange();
+});
 
-document.getElementById("data2Checklist").addEventListener('change', renderAfterFormChange);
+document.getElementById("data2Checklist").addEventListener('change', (event) => {
+    event.preventDefault();
+    renderAfterFormChange();
+});
 
-document.getElementById("data3Checklist").addEventListener('change', renderAfterFormChange);
+document.getElementById("data3Checklist").addEventListener('change', (event) => {
+    event.preventDefault();
+    renderAfterFormChange();
+});
 
+document.getElementById("switchData").addEventListener('click', (event) => {
+    event.preventDefault();
+    switchDemoData();
+    if (!demoDataRaw) {
 
+        document.getElementById("switchData").innerHTML = "Try it with Raw Data"
 
+    } else {
 
+        document.getElementById("switchData").innerHTML = "Try it with Processed Data"
 
+    }
+});
 
-console.log(GRAPHRAWINPUTS)
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+  }
+});
+
+//switchDemoData();
+
+setGraphHeight(800);
+
+setGraphWidth(800);
 
 
 
