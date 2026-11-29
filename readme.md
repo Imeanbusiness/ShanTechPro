@@ -9,7 +9,7 @@ It is highly customizable, with currently 12 different graph types, 14 different
 
 ### Downloads
 
-ShanTech Pro is still in active developement, but the beta version is ready! You may download it [here](https://github.com/Imeanbusiness/ShanTechPro/archive/refs/heads/Releases.zip). If you want to see it in action, you can view it from the live demo suite [here](https://imeanbusiness.github.io/ShanTechPro/). The demo suite comes with a set of __randomly generated and completely fake__ datasets that were pre-prepared. 
+ShanTech Pro is still in active developement, but the beta version is ready! You may download it [here](https://github.com/Imeanbusiness/ShanTechPro/archive/refs/tags/v0.1.zip). If you want to see it in action, you can view it from the live demo suite [here](https://imeanbusiness.github.io/ShanTechPro/). The demo suite comes with a set of __randomly generated and completely fake__ datasets that were pre-prepared. 
 
 ### Why ShanTech Pro?
 
