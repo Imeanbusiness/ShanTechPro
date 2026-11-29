@@ -33,7 +33,7 @@ ShanTech Pro accepts both raw and processed data. __Raw data is always preferred
 
 ### See the Data for Yourself
 
-See the raw and processed demo datasets for yourself! You can compare this to the graphs generated, if you'd like. Feel free to give me any feedback
+See the raw and processed demo datasets for yourself! You can compare this to the graphs generated, if you'd like. Feel free to give me any feedback.
 
 ### The Graph
 
@@ -53,7 +53,7 @@ To render graphs, one must use the __renderGraph()__ function. The syntax goes a
 
 ![demoData](demoImages/demoData.png)
 
-Your full dataset should be a dictionary that contains __array type data__, with __1 extra item named "parentItem".__ _parentItem_ should be set to who the data belongs to, like students or employees. They should be singular, and are used in titles as placeholders. 
+Your full dataset should be a dictionary that contains __array type data__, with __1 extra item named "parentItem".__ _parentItem_ should be set to who the data belongs to, like students or employees. They should be singular, and are used in titles as placeholders. _demoData_ and _processedDemoData_ are in the js file by default. Feel free to remove them, but make sure to set the parentData to something else.
 
 ### Setting Where the Graph is Rendered
 
@@ -65,7 +65,7 @@ To remove a graph, use the __destroyGraph(id)__ function. It will remove just th
 
 ### Customization
 
-You may set custom settings using the __setSetting(settingName, settingValue)__ function. __settingName must always be a string that corresponds to an available setting__, but __settingValue depends on the setting.__ Most customization can be done through here, but there are some functions that can be used for settings that are not as simple as using variables. Below is listed the different setting names, their required types, and what they do:
+You may set custom settings using the __setSetting(settingName, settingValue)__ function. __settingName must always be a string that corresponds to an available setting__, but __settingValue depends on the setting.__ Most customization can be done through here, but there are some functions that can be used for settings that are not as simple as using variables. You may also adjust them in the JS file listed under _Constants_. Below is listed the different setting names, their required types, and what they do:
 
 __CANVASWIDTH:__ Requires a __float.__ Determines the height of where the graph is drawn. __This DOES NOT include the axis.__ __Default: 700__
 
