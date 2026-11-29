@@ -284,7 +284,7 @@ You may! I'd prefer if you credited me though.
 
 ## Version History
 
-### Alpha (v0.1)
+### Beta (v0.1)
 
 - Initial 12 types of graphs + 14 variations.
 
